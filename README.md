@@ -1,4 +1,4 @@
-Parsnipp-Mini
+Test ruby
 =============
 
 Generative Engine Optimization (GEO) platform built with Rails 8, Hotwire, PostgreSQL, Redis, and Sidekiq.
