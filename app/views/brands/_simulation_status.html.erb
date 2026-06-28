@@ -1,0 +1,21 @@
+<div class="status-block">
+  <h4>Simulation</h4>
+  <% if simulation_job.nil? %>
+    <span class="status status-pending">Not started</span>
+    <p>Run a simulation to measure AI visibility.</p>
+  <% else %>
+    <% case simulation_job.status %>
+    <% when "pending" %>
+      <span class="status status-pending">Pending</span>
+    <% when "running" %>
+      <span class="status status-running">Running</span>
+      <p>Simulating AI conversations...</p>
+    <% when "complete" %>
+      <span class="status status-complete">Complete</span>
+      <p>Score: <strong><%= simulation_job.geo_score %></strong>/100</p>
+      <%= link_to "View Results", brand_simulation_path(brand, simulation_job), class: "btn btn-small" %>
+    <% when "failed" %>
+      <span class="status status-failed">Failed</span>
+    <% end %>
+  <% end %>
+</div>

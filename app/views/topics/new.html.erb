@@ -1,0 +1,23 @@
+<h2>Add Topic for <%= @brand.name %></h2>
+
+<%= form_with model: [@brand, @topic], local: true, class: "form" do |f| %>
+  <% if @topic.errors.any? %>
+    <div class="errors">
+      <ul>
+        <% @topic.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "Topic Name" %>
+    <%= f.text_field :name, required: true, placeholder: "best GEO tools for small business" %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Add Topic", class: "btn btn-primary" %>
+    <%= link_to "Cancel", @brand, class: "btn" %>
+  </div>
+<% end %>

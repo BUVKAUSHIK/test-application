@@ -1,0 +1,33 @@
+<ul class="audit-history-list">
+  <% brand.audit_history.limit(20).each do |audit| %>
+    <li class="audit-history-item">
+      <div class="audit-history-header">
+        <span class="audit-history-address">
+          <% if audit.display_address.present? %>
+            <%= audit.display_address %>
+          <% else %>
+            Unknown URL
+          <% end %>
+          <% if audit.removed_url? %>
+            <span class="badge audit-removed">removed</span>
+          <% elsif audit.active_url? %>
+            <span class="badge audit-active">active</span>
+          <% end %>
+        </span>
+        <span class="audit-history-date">
+          <%= audit.crawled_at&.strftime("%b %d, %Y") || "—" %>
+        </span>
+      </div>
+      <p class="audit-history-detail">
+        <strong>Title:</strong> <%= audit.page_title.presence || "N/A" %>
+        |
+        <strong>Meta:</strong> <%= audit.meta_description.present? ? audit.meta_description.truncate(60) : "Missing" %>
+        |
+        <strong>Schema:</strong> <%= audit.schema_markup.present? ? "Found" : "Not found" %>
+      </p>
+    </li>
+  <% end %>
+  <% if brand.audit_history.empty? %>
+    <li class="empty">No audit history yet.</li>
+  <% end %>
+</ul>

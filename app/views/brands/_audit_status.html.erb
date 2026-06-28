@@ -1,0 +1,35 @@
+<div class="status-block">
+  <h4>Site Audit</h4>
+  <% primary = brand.primary_url %>
+  <% if primary %>
+    <p class="audit-primary-url">
+      <strong>Primary:</strong>
+      <%= link_to primary.address, primary.address, target: "_blank", rel: "noopener" %>
+    </p>
+  <% end %>
+  <% case brand.status %>
+  <% when "pending" %>
+    <span class="status status-pending">Pending</span>
+    <p>Waiting to start crawl...</p>
+  <% when "crawling" %>
+    <span class="status status-running">Crawling</span>
+    <p>Analyzing your primary website...</p>
+  <% when "audited" %>
+    <span class="status status-complete">Complete</span>
+    <% audit = brand.latest_audit %>
+    <% if audit %>
+      <p><strong>Title:</strong> <%= audit.page_title || "N/A" %></p>
+      <p><strong>Meta:</strong> <%= audit.meta_description&.truncate(100) || "Missing" %></p>
+      <p><strong>Schema markup:</strong> <%= audit.schema_markup.present? ? "Found" : "Not found" %></p>
+    <% end %>
+  <% when "failed" %>
+    <span class="status status-failed">Failed</span>
+    <p><%= local_assigns[:error] || primary&.last_error || "Crawl failed. Check the URL and try again." %></p>
+    <% if primary && primary.crawl_status == "failed" %>
+      <%= button_to "Re-crawl primary URL",
+            recrawl_brand_brand_url_path(brand, primary),
+            method: :post,
+            class: "btn btn-small" %>
+    <% end %>
+  <% end %>
+</div>

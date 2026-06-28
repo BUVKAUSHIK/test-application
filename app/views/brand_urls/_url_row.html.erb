@@ -1,0 +1,42 @@
+<li class="url-row">
+  <div class="url-row-main">
+    <div class="url-row-address">
+      <%= link_to brand_url.address, brand_url.address, target: "_blank", rel: "noopener" %>
+      <% if brand_url.label.present? %>
+        <span class="badge"><%= brand_url.label %></span>
+      <% end %>
+      <% if brand_url.is_primary? %>
+        <span class="badge badge-primary">Primary</span>
+      <% end %>
+    </div>
+    <div class="url-row-meta">
+      <span class="badge"><%= brand_url.url_type.titleize %></span>
+      <%= render "brand_urls/crawl_status", brand_url: brand_url %>
+    </div>
+    <% if brand_url.last_error.present? && brand_url.crawl_status == "failed" %>
+      <p class="url-row-error"><%= brand_url.last_error.truncate(120) %></p>
+    <% end %>
+    <% audit = brand_url.latest_audit %>
+    <% if audit && brand_url.crawl_status == "complete" %>
+      <p class="url-row-audit-hint">
+        Title: <%= audit.page_title.presence || "N/A" %>
+      </p>
+    <% end %>
+  </div>
+  <div class="url-row-actions">
+    <% if brand_url.crawlable? && brand_url.crawl_status != "crawling" %>
+      <%= button_to "Re-crawl",
+            recrawl_brand_brand_url_path(brand, brand_url),
+            method: :post,
+            class: "btn btn-small",
+            form: { data: { turbo: true } } %>
+    <% end %>
+    <% unless brand_url.is_primary? %>
+      <%= button_to "Remove",
+            brand_brand_url_path(brand, brand_url),
+            method: :delete,
+            class: "btn btn-small btn-danger",
+            form: { data: { turbo_confirm: "Remove this URL? Audit history will be preserved." } } %>
+    <% end %>
+  </div>
+</li>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Parsnipp-Mini | GEO Platform</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <%= action_cable_meta_tag %>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <h1 class="logo"><%= link_to "Parsnipp-Mini", root_path %></h1>
+        <p class="tagline">Generative Engine Optimization Platform</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if notice %><p class="flash notice"><%= notice %></p><% end %>
+      <% if alert %><p class="flash alert"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

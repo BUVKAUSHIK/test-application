@@ -1,0 +1,26 @@
+<h2>Add Your Brand</h2>
+<p class="subtitle">Enter your brand details to start a GEO audit and AI visibility simulation.</p>
+
+<%= form_with model: @brand, local: true, class: "form" do |f| %>
+  <% if @brand.errors.any? %>
+    <div class="errors">
+      <ul>
+        <% @brand.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "Brand Name" %>
+    <%= f.text_field :name, placeholder: "Acme Corp", required: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :url, "Website URL" %>
+    <%= f.url_field :url, placeholder: "https://yourbrand.com", required: true %>
+  </div>
+
+  <%= f.submit "Start GEO Audit", class: "btn btn-primary" %>
+<% end %>

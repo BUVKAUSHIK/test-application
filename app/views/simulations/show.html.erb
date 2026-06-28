@@ -1,0 +1,26 @@
+<%= turbo_stream_from "simulation_#{@simulation_job.id}_results" %>
+<%= turbo_stream_from "simulation_#{@simulation_job.id}_score" %>
+
+<div class="simulation-page">
+  <div class="simulation-header">
+    <div>
+      <h2>Simulation Results</h2>
+      <p><%= @brand.name %> — Status: <span class="status status-<%= @simulation_job.status %>"><%= @simulation_job.status %></span></p>
+    </div>
+    <%= link_to "Back to Dashboard", @brand, class: "btn btn-small" %>
+  </div>
+
+  <%= turbo_frame_tag "simulation_geo_score" do %>
+    <%= render "simulations/geo_score", job: @simulation_job %>
+  <% end %>
+
+  <div id="simulation_results">
+    <% @results.each do |result| %>
+      <%= render "simulations/result", result: result %>
+    <% end %>
+  </div>
+
+  <% if @results.empty? && @simulation_job.status == "running" %>
+    <p class="loading">Waiting for results...</p>
+  <% end %>
+</div>

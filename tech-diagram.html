@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parsnipp-Mini — Technical Architecture Diagrams</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent2: #10b981;
+      --accent3: #f59e0b;
+      --accent4: #8b5cf6;
+      --redis: #dc382d;
+      --sidekiq: #b1003a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f1419 60%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+
+    .badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 20, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 0.5rem;
+      list-style: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    nav a:hover {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 4rem;
+    }
+
+    section h2 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    section h2 .num {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    section h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 1.75rem 0 0.75rem;
+      color: var(--accent2);
+    }
+
+    section p, section li {
+      color: #c5d0de;
+      margin-bottom: 0.75rem;
+    }
+
+    ul, ol {
+      padding-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .card-grid .card {
+      margin-bottom: 0;
+    }
+
+    .card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      margin-bottom: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    td { background: var(--surface); }
+
+    tr:hover td { background: var(--surface2); }
+
+    .diagram-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    .diagram-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+    }
+
+    pre {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 1rem 0;
+      color: #a5d6ff;
+    }
+
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.85em;
+    }
+
+    .inline-code {
+      background: var(--surface2);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    .highlight-box {
+      border-left: 4px solid var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+
+    .highlight-box.redis { border-color: var(--redis); background: rgba(220, 56, 45, 0.08); }
+    .highlight-box.sidekiq { border-color: var(--sidekiq); background: rgba(177, 0, 58, 0.08); }
+    .highlight-box.green { border-color: var(--accent2); background: rgba(16, 185, 129, 0.08); }
+    .highlight-box.amber { border-color: var(--accent3); background: rgba(245, 158, 11, 0.08); }
+
+    .ascii-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #8b9cb3;
+      white-space: pre;
+      margin: 1rem 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .tag-yes { background: rgba(16,185,129,0.2); color: #34d399; }
+    .tag-no  { background: rgba(239,68,68,0.2); color: #f87171; }
+    .tag-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.6rem; }
+      main { padding: 1.5rem 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Parsnipp-Mini Technical Architecture</h1>
+  <p>Generative Engine Optimization (GEO) platform — full system overview, Redis &amp; Sidekiq internals, and multi-model simulation extension</p>
+  <div class="badge-row">
+    <span class="badge">Ruby 3.2 / Rails 8</span>
+    <span class="badge">PostgreSQL 15</span>
+    <span class="badge">Redis 7</span>
+    <span class="badge">Sidekiq</span>
+    <span class="badge">Hotwire Turbo</span>
+    <span class="badge">Groq API</span>
+    <span class="badge">Docker Compose</span>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#data-flow">Data Flow</a></li>
+    <li><a href="#stack">Tech Stack</a></li>
+    <li><a href="#redis-sidekiq">Redis &amp; Sidekiq</a></li>
+    <li><a href="#multi-model">Multi-Model</a></li>
+    <li><a href="#fan-out">Fan-Out Extension</a></li>
+    <li><a href="#api">Future API</a></li>
+    <li><a href="#gap">Gap Analysis</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="overview">
+    <h2><span class="num">1</span> High-Level Overview</h2>
+    <p><strong>Parsnipp-Mini</strong> is a Generative Engine Optimization (GEO) platform. It helps brands understand and improve how they appear in AI-powered search, chat, and recommendation systems — not just traditional Google SEO.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>1. Onboard</h4>
+        <p>User creates a brand (name + website URL).</p>
+      </div>
+      <div class="card">
+        <h4>2. Audit</h4>
+        <p>System crawls the site and extracts SEO/GEO signals: title, meta, headings, body, JSON-LD schema.</p>
+      </div>
+      <div class="card">
+        <h4>3. Simulate</h4>
+        <p>For every <strong>persona × topic</strong> pair, runs a scripted 3-turn AI conversation probing brand recommendations.</p>
+      </div>
+      <div class="card">
+        <h4>4. Score</h4>
+        <p>Each conversation scored for brand mentions, sentiment, citations, and visibility (0–100).</p>
+      </div>
+      <div class="card">
+        <h4>5. Recommend</h4>
+        <p>Rule-based suggestions generated to improve AI search visibility.</p>
+      </div>
+      <div class="card">
+        <h4>6. Live UI</h4>
+        <p>Turbo Streams push updates to the browser as background jobs complete.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="architecture">
+    <h2><span class="num">2</span> Technical Architecture</h2>
+
+    <h3>Infrastructure (Docker Compose)</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Deployment Topology</div>
+      <pre class="mermaid">
+flowchart TB
+    subgraph User["User Browser"]
+        UI["Hotwire UI\nTurbo + Stimulus"]
+    end
+
+    subgraph Infra["Docker Compose Stack"]
+        WEB["Rails 8 Web\nPuma :3000"]
+        SK["Sidekiq Worker\nconcurrency: 5"]
+        PG[("PostgreSQL 15\n:5432")]
+        RD[("Redis 7\n:6379 / DB 0")]
+    end
+
+    subgraph External["External Systems"]
+        SITE["Target Brand Website"]
+        GROQ["Groq API\nLlama 3.2 90B"]
+    end
+
+    UI <-->|"HTTP + WebSocket"| WEB
+    WEB --> PG
+    WEB -->|"enqueue jobs"| RD
+    RD --> SK
+    SK --> PG
+    SK -->|"CrawlService"| SITE
+    SK -->|"LlmInterfaceService"| GROQ
+    UI -.->|"Turbo Streams"| WEB
+      </pre>
+    </div>
+
+    <h3>Application Layers</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Controllers → Jobs → Services → Models</div>
+      <pre class="mermaid">
+flowchart LR
+    subgraph Controllers
+        BC["BrandsController"]
+        PC["PersonasController"]
+        TC["TopicsController"]
+        SC["SimulationsController"]
+        RC["RecommendationsController"]
+    end
+
+    subgraph Jobs["Background Jobs — Sidekiq"]
+        CJ["CrawlJob"]
+        RSJ["RunSimulationJob"]
+    end
+
+    subgraph Services
+        CS["CrawlService\nHTTParty + Nokogiri"]
+        LLM["LlmInterfaceService\nGroq only"]
+        SS["ScoringService\nKeyword heuristics"]
+        RS["RecommendationService\nRule-based"]
+    end
+
+    subgraph Models["Domain Models"]
+        Brand
+        Persona
+        Topic
+        Audit["BrandAudit"]
+        SimJob["SimulationJob"]
+        SimResult["SimulationResult"]
+        Rec["Recommendation"]
+    end
+
+    BC --> CJ
+    SC --> RSJ
+    CJ --> CS --> Audit
+    CJ --> RS --> Rec
+    RSJ --> LLM --> SimResult
+    RSJ --> SS --> SimResult
+    RSJ --> RS
+    Brand --> Persona & Topic & Audit & SimJob & Rec
+    SimJob --> SimResult
+      </pre>
+    </div>
+
+    <h3>Entity Relationships</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Database Schema</div>
+      <pre class="mermaid">
+erDiagram
+    Brand ||--o{ Persona : has
+    Brand ||--o{ Topic : has
+    Brand ||--o{ BrandAudit : has
+    Brand ||--o{ SimulationJob : has
+    Brand ||--o{ Recommendation : has
+    SimulationJob ||--o{ SimulationResult : produces
+    SimulationResult }o--|| Persona : for
+    SimulationResult }o--|| Topic : about
+
+    Brand {
+        string name
+        string url
+        string status
+        int geo_score
+    }
+
+    SimulationResult {
+        string llm_provider
+        jsonb conversation
+        text final_response
+        int visibility_score
+        string sentiment
+        boolean cited
+        int mention_count
+    }
+      </pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="data-flow">
+    <h2><span class="num">3</span> Core Data Flows</h2>
+
+    <h3>Flow A — Brand Onboarding + Site Audit</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    actor User
+    participant Web as Rails Web
+    participant Q as Redis / Sidekiq
+    participant Job as CrawlJob
+    participant Crawl as CrawlService
+    participant Site as Brand Website
+    participant DB as PostgreSQL
+
+    User->>Web: POST /brands (name, url)
+    Web->>DB: Create Brand (status: pending)
+    Web->>Q: CrawlJob.perform_later
+    Web-->>User: Redirect to dashboard
+
+    Q->>Job: perform(brand_id)
+    Job->>DB: status = crawling
+    Job->>Crawl: fetch + parse HTML
+    Crawl->>Site: HTTP GET
+    Site-->>Crawl: HTML
+    Crawl-->>Job: title, meta, headings, schema
+    Job->>DB: BrandAudit.create!
+    Job->>DB: RecommendationService → Recommendations
+    Job->>DB: status = audited
+    Job-->>User: Turbo Stream (live update)
+      </pre>
+    </div>
+
+    <h3>Flow B — AI Visibility Simulation (Current: Single Model)</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    actor User
+    participant Web as Rails Web
+    participant Job as RunSimulationJob
+    participant LLM as LlmInterfaceService
+    participant Groq as Groq API
+    participant Score as ScoringService
+    participant DB as PostgreSQL
+
+    User->>Web: POST /simulations
+    Web->>DB: SimulationJob (pending)
+    Web->>Job: perform_later
+
+    loop For each Persona × Topic
+        Job->>LLM: call(persona, topic, brand)
+        LLM->>Groq: Turn 1 — user research question
+        Groq-->>LLM: assistant response
+        LLM->>Groq: Turn 3 — brand recommendation probe
+        Groq-->>LLM: final response
+        LLM-->>Job: conversation + final_response
+        Job->>DB: SimulationResult.create!
+        Job->>Score: mention, sentiment, cited, score
+        Job->>DB: update scores
+        Job-->>User: Turbo Stream (result card)
+    end
+
+    Job->>DB: aggregate GEO score
+    Job-->>User: Turbo Stream (final score)
+      </pre>
+    </div>
+
+    <h3>3-Turn Conversation Pattern</h3>
+    <div class="card">
+      <p>Each persona×topic simulation makes <strong>2 Groq API calls</strong> forming a 3-turn conversation:</p>
+      <ol>
+        <li><strong>Turn 1 (user):</strong> Persona-contextual research question about the topic</li>
+        <li><strong>Turn 2 (assistant):</strong> Groq response to turn 1</li>
+        <li><strong>Turn 3 (user):</strong> Asks for brand/product recommendations, explicitly probing the target brand name</li>
+        <li><strong>Final call:</strong> Groq response to full message history → stored as <code class="inline-code">final_response</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="stack">
+    <h2><span class="num">4</span> Tech Stack</h2>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Config Location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Language</td><td>Ruby ~> 3.2</td><td>Gemfile</td></tr>
+        <tr><td>Framework</td><td>Rails ~> 8.0</td><td>config/application.rb</td></tr>
+        <tr><td>Web Server</td><td>Puma ~> 6.0</td><td>config/puma.rb</td></tr>
+        <tr><td>Frontend</td><td>Hotwire (Turbo + Stimulus)</td><td>app/javascript/</td></tr>
+        <tr><td>Database</td><td>PostgreSQL 15</td><td>config/database.yml</td></tr>
+        <tr><td>Queue / Real-time</td><td>Redis 7 + Sidekiq + Action Cable</td><td>config/sidekiq.yml, config/cable.yml</td></tr>
+        <tr><td>LLM Provider</td><td>Groq API — llama-3.2-90b-text-preview</td><td>app/services/llm_interface_service.rb</td></tr>
+        <tr><td>Crawling</td><td>HTTParty + Nokogiri</td><td>app/services/crawl_service.rb</td></tr>
+        <tr><td>Deployment</td><td>Docker + docker-compose</td><td>docker-compose.yml</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="redis-sidekiq">
+    <h2><span class="num">5</span> Redis &amp; Sidekiq — How They Work</h2>
+
+    <div class="highlight-box redis">
+      <strong>Key insight:</strong> Redis is shared infrastructure serving <em>two distinct roles</em> — Sidekiq job queue storage AND Action Cable pub/sub for live Turbo Stream updates. Both use the same Redis instance at <code class="inline-code">redis://redis:6379/0</code>.
+    </div>
+
+    <h3>Infrastructure View</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Docker Containers &amp; Connections</div>
+      <pre class="mermaid">
+flowchart TB
+    subgraph Docker["Docker Compose Stack"]
+        subgraph WebContainer["web container"]
+            PUMA["Puma / Rails 8\nPort 3000"]
+        end
+        subgraph SidekiqContainer["sidekiq container"]
+            SKW["Sidekiq Worker\nconcurrency: 5"]
+        end
+        subgraph RedisContainer["redis container"]
+            REDIS[("Redis 7\nPort 6379\nDB 0")]
+        end
+        subgraph DBContainer["db container"]
+            PG[("PostgreSQL 15\nPort 5432")]
+        end
+    end
+
+    Browser["User Browser"] <-->|"HTTP + WebSocket"| PUMA
+    PUMA --> PG
+    SKW --> PG
+    PUMA <-->|"REDIS_URL"| REDIS
+    SKW <-->|"REDIS_URL"| REDIS
+      </pre>
+    </div>
+
+    <h3>Redis Dual Purpose</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">One Redis Instance — Two Roles</div>
+      <pre class="mermaid">
+flowchart LR
+    subgraph Web["Rails Web — Puma"]
+        CTRL["Controllers"]
+        AJ["ActiveJob Client"]
+        AC["Action Cable Server"]
+    end
+
+    subgraph Redis["Redis 7 — DB 0"]
+        Q1["Sidekiq Queues\n─────────────\nqueue:default\nSorted Sets + Lists"]
+        Q2["Action Cable Pub/Sub\n─────────────\nbrand_1_audit\nbrand_1_score\nsimulation_42_results"]
+    end
+
+    subgraph Sidekiq["Sidekiq Worker"]
+        W["CrawlJob\nRunSimulationJob"]
+        BC["Turbo::StreamsChannel\n.broadcast_*"]
+    end
+
+    CTRL -->|"perform_later"| AJ
+    AJ -->|"LPUSH job payload"| Q1
+    Q1 -->|"BRPOP / poll"| W
+    W -->|"write results"| PG[("PostgreSQL")]
+    W --> BC
+    BC -->|"PUBLISH to channel"| Q2
+    Q2 -->|"SUBSCRIBE"| AC
+    AC -->|"WebSocket push"| Browser["Browser UI"]
+      </pre>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Redis Usage</th><th>Who Writes</th><th>Who Reads</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Sidekiq queues</strong></td><td>Rails web (perform_later)</td><td>Sidekiq worker</td><td>Async job processing</td></tr>
+        <tr><td><strong>Action Cable pub/sub</strong></td><td>Sidekiq worker (Turbo broadcasts)</td><td>Rails web (Action Cable)</td><td>Live UI updates</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Sidekiq Job Lifecycle</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    actor User
+    participant Web as Rails Web — Puma
+    participant AJ as ActiveJob
+    participant Redis as Redis — Sidekiq Queue
+    participant SK as Sidekiq Worker
+    participant Svc as Services
+    participant PG as PostgreSQL
+
+    User->>Web: POST /brands or /simulations
+    Web->>PG: Save Brand / SimulationJob
+    Web->>AJ: CrawlJob.perform_later(id)
+    AJ->>Redis: Enqueue job JSON to queue:default
+    Web-->>User: Redirect — immediate response
+
+    Note over Redis,SK: Sidekiq polls Redis — concurrency: 5
+
+    Redis->>SK: Dequeue job
+    SK->>PG: Update status → running
+
+    alt CrawlJob
+        SK->>Svc: CrawlService.call(url)
+        SK->>PG: BrandAudit + Recommendations
+    else RunSimulationJob
+        loop Each Persona × Topic
+            SK->>Svc: LlmInterfaceService → Groq API
+            SK->>Svc: ScoringService
+            SK->>PG: SimulationResult
+            SK->>Redis: Turbo broadcast — pub/sub
+        end
+        SK->>PG: Aggregate GEO score
+    end
+
+    SK->>PG: Update status → complete
+    SK->>Redis: Final Turbo broadcasts
+      </pre>
+    </div>
+
+    <h3>Real-Time UI: Sidekiq → Redis → Browser</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    participant SK as Sidekiq Worker
+    participant Redis as Redis Pub/Sub
+    participant Web as Rails Web — Action Cable
+    participant Browser as Browser — Turbo
+
+    Note over Browser,Web: User on dashboard — WebSocket open
+
+    SK->>SK: CrawlService / LlmInterfaceService completes
+    SK->>Redis: broadcast_replace_to channel: brand_1_audit
+    SK->>Redis: broadcast_append_to channel: simulation_42_results
+    Redis->>Web: Message on subscribed channel
+    Web->>Browser: WebSocket — Turbo Stream HTML fragment
+    Browser->>Browser: DOM update — no page reload
+      </pre>
+    </div>
+
+    <h3>Turbo Stream Channels</h3>
+    <table>
+      <thead>
+        <tr><th>Channel</th><th>Updated By</th><th>UI Target</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="inline-code">brand_{id}_audit</code></td><td>CrawlJob</td><td>Audit status, recommendations</td></tr>
+        <tr><td><code class="inline-code">brand_{id}_score</code></td><td>RunSimulationJob</td><td>GEO score widget</td></tr>
+        <tr><td><code class="inline-code">brand_{id}_simulation</code></td><td>RunSimulationJob</td><td>Simulation status</td></tr>
+        <tr><td><code class="inline-code">simulation_{job_id}_results</code></td><td>RunSimulationJob</td><td>Result cards (append)</td></tr>
+        <tr><td><code class="inline-code">simulation_{job_id}_score</code></td><td>RunSimulationJob</td><td>Running score</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Full End-to-End Diagram</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    User(["User Browser"])
+
+    subgraph WebProcess["web — Rails + Puma"]
+        Routes["Controllers"]
+        ActiveJob["ActiveJob\nqueue_adapter: :sidekiq"]
+        Cable["Action Cable\nadapter: redis"]
+    end
+
+    subgraph RedisBox["redis:6379/0"]
+        direction TB
+        SKQ["Sidekiq Data Structures\n• sidekiq:queue:default\n• Job retry sets\n• Worker heartbeat\n• Scheduled jobs — ZSET"]
+        PSQ["Pub/Sub Channels\n• brand_1_audit\n• brand_1_score\n• simulation_N_results"]
+    end
+
+    subgraph WorkerProcess["sidekiq — Background Worker"]
+        Poll["Poll queue:default\nconcurrency: 5"]
+        CJ["CrawlJob"]
+        RSJ["RunSimulationJob"]
+        Turbo["Turbo::StreamsChannel"]
+    end
+
+    PG[("PostgreSQL")]
+    Ext["External APIs\nWebsite + Groq"]
+
+    User -->|"HTTP POST"| Routes
+    User <-->|"WebSocket"| Cable
+    Routes -->|"perform_later"| ActiveJob
+    ActiveJob -->|"enqueue"| SKQ
+    SKQ --> Poll
+    Poll --> CJ & RSJ
+    CJ & RSJ --> Ext
+    CJ & RSJ --> PG
+    CJ & RSJ --> Turbo
+    Turbo -->|"PUBLISH"| PSQ
+    PSQ -->|"SUBSCRIBE"| Cable
+    Cable -->|"Turbo Stream HTML"| User
+    Routes --> PG
+      </pre>
+    </div>
+
+    <h3>Mental Model</h3>
+    <div class="ascii-box">┌─────────────────────────────────────────────────────────────┐
+│  REDIS (shared broker)                                       │
+│  ┌─────────────────────┐  ┌─────────────────────────────┐  │
+│  │  Sidekiq Queues     │  │  Action Cable Pub/Sub       │  │
+│  │  (job storage)      │  │  (real-time message bus)    │  │
+│  │                     │  │                             │  │
+│  │  web ──push──►      │  │  sidekiq ──publish──►       │  │
+│  │  sidekiq ◄──pull──  │  │  web ◄──subscribe──         │  │
+│  └─────────────────────┘  └─────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+         ▲                              ▲
+         │                              │
+    ┌────┴────┐                   ┌─────┴─────┐
+    │  web    │                   │  sidekiq  │
+    │ (Puma)  │                   │ (worker)  │
+    └────┬────┘                   └─────┬─────┘
+         │                              │
+         └──────────► PostgreSQL ◄──────┘
+                    (persistent data)</div>
+
+    <div class="highlight-box sidekiq">
+      <strong>Example — "Run Simulation" click:</strong>
+      <ol style="margin-top:0.5rem; margin-bottom:0;">
+        <li>User clicks Run Simulation → SimulationsController#create</li>
+        <li>Rails saves SimulationJob to PostgreSQL (status: pending)</li>
+        <li>Rails calls RunSimulationJob.perform_later(id) → job pushed to Redis queue:default</li>
+        <li>User sees simulation page immediately (job still pending)</li>
+        <li>Sidekiq picks up the job from Redis</li>
+        <li>For each persona×topic: Sidekiq calls Groq, saves to PostgreSQL, publishes Turbo Stream to Redis pub/sub</li>
+        <li>Action Cable (web process) receives pub/sub message → browser gets WebSocket push → result card appended</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="multi-model">
+    <h2><span class="num">6</span> Multi-Model Architecture (Proposed)</h2>
+
+    <p>Today Parsnipp uses <strong>one provider, one model</strong> via <code class="inline-code">LlmInterfaceService</code>. The schema already has an <code class="inline-code">llm_provider</code> column on <code class="inline-code">simulation_results</code>, suggesting multi-model support was planned.</p>
+
+    <h3>Why Multi-Model Matters for GEO</h3>
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Typical Behavior</th><th>GEO Implication</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>GPT-4o</strong> (OpenAI)</td><td>Broad knowledge, strong brand recall</td><td>May cite well-known brands</td></tr>
+        <tr><td><strong>Claude 3.5</strong> (Anthropic)</td><td>Cautious, nuanced recommendations</td><td>May under-recommend unless explicitly asked</td></tr>
+        <tr><td><strong>Llama 3.2</strong> (Groq)</td><td>Fast, cost-effective</td><td>Good for high-volume simulation</td></tr>
+        <tr><td><strong>Gemini 1.5</strong> (Google)</td><td>Search-grounded responses</td><td>May favor brands with strong web presence</td></tr>
+        <tr><td><strong>Perplexity-style</strong></td><td>Citation-heavy</td><td>Heavily influenced by crawlable content</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Multi-Model Provider Architecture</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph Orchestrator["Simulation Orchestrator"]
+        RSJ["RunSimulationJob"]
+        Router["LlmRouterService"]
+        Agg["MultiModelScoringAggregator"]
+    end
+
+    subgraph Providers["LLM Provider Adapters"]
+        GroqA["GroqAdapter\nLlama 3.2 90B"]
+        OpenAIA["OpenAIAdapter\nGPT-4o"]
+        AnthropicA["AnthropicAdapter\nClaude 3.5 Sonnet"]
+        GeminiA["GoogleAdapter\nGemini 1.5 Pro"]
+    end
+
+    subgraph Resilience["Resilience Layer"]
+        CB["Circuit Breaker"]
+        FB["Fallback Chain"]
+        RL["Rate Limiter"]
+    end
+
+    RSJ --> Router
+    Router --> RL --> CB
+    CB --> GroqA & OpenAIA & AnthropicA & GeminiA
+    CB --> FB
+    GroqA & OpenAIA & AnthropicA & GeminiA --> Agg
+    Agg --> SS["ScoringService"]
+      </pre>
+    </div>
+
+    <h3>Multi-Model Simulation Scenario</h3>
+    <div class="card">
+      <p><strong>Brand:</strong> EcoBottle (sustainable water bottles) &nbsp;|&nbsp; <strong>Persona:</strong> Eco-conscious Millennial &nbsp;|&nbsp; <strong>Topic:</strong> Best reusable water bottles for hiking</p>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label">Parallel Model Calls — Fan-Out</div>
+      <pre class="mermaid">
+sequenceDiagram
+    participant Job as RunSimulationJob
+    participant Router as LlmRouterService
+    participant Groq as Groq — Llama 3.2
+    participant GPT as OpenAI — GPT-4o
+    participant Claude as Anthropic — Claude 3.5
+    participant Gemini as Google — Gemini 1.5
+    participant Agg as Score Aggregator
+
+    Job->>Router: simulate(persona, topic, brand, models: all)
+
+    par Parallel model calls
+        Router->>Groq: 3-turn conversation
+        Router->>GPT: 3-turn conversation
+        Router->>Claude: 3-turn conversation
+        Router->>Gemini: 3-turn conversation
+    end
+
+    Groq-->>Agg: cited: true, score: 78
+    GPT-->>Agg: cited: false, score: 32
+    Claude-->>Agg: cited: true, score: 65
+    Gemini-->>Agg: cited: true, score: 71
+
+    Agg-->>Job: composite_geo_score: 61.5\nmodel_variance: HIGH
+      </pre>
+    </div>
+
+    <h3>Hypothetical Results</h3>
+    <table>
+      <thead>
+        <tr><th>Provider</th><th>Model</th><th>Mentioned?</th><th>Cited?</th><th>Sentiment</th><th>Visibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Groq</td><td>Llama 3.2 90B</td><td><span class="tag tag-yes">Yes 2×</span></td><td><span class="tag tag-yes">Yes</span></td><td>Positive</td><td><strong>78</strong></td></tr>
+        <tr><td>OpenAI</td><td>GPT-4o</td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-no">No</span></td><td>Neutral</td><td><strong>32</strong></td></tr>
+        <tr><td>Anthropic</td><td>Claude 3.5</td><td><span class="tag tag-yes">Yes 1×</span></td><td><span class="tag tag-yes">Yes</span></td><td>Positive</td><td><strong>65</strong></td></tr>
+        <tr><td>Google</td><td>Gemini 1.5</td><td><span class="tag tag-yes">Yes 1×</span></td><td><span class="tag tag-yes">Yes</span></td><td>Neutral</td><td><strong>71</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="highlight-box amber">
+      <strong>Insight:</strong> EcoBottle is visible on Groq/Claude/Gemini but <strong>invisible to GPT-4o</strong> — likely because GPT's training data underweights the brand. GEO action: improve structured data, third-party reviews, and authoritative backlinks.
+    </div>
+
+    <h3>Routing Strategies</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TD
+    REQ["Simulation Request"] --> STRAT{"Routing Strategy"}
+
+    STRAT -->|"Fan-out"| ALL["Query ALL models in parallel"]
+    STRAT -->|"Primary + Fallback"| PF["Try Groq → fallback to OpenAI on error"]
+    STRAT -->|"Persona-matched"| PM["Young persona → Groq\nEnterprise → GPT-4o"]
+    STRAT -->|"Cost-tiered"| CT["Free tier: 1 model\nPro tier: all models"]
+    STRAT -->|"Consensus"| CON["Run 3 models, flag if scores diverge >30pts"]
+
+    ALL & PF & PM & CT & CON --> STORE[("simulation_results\nllm_provider per row")]
+    STORE --> DASH["Dashboard: per-model breakdown"]
+      </pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="fan-out">
+    <h2><span class="num">7</span> Multi-Model Extension — Sidekiq Fan-Out, Redis Rate Limiting &amp; Job Batching</h2>
+
+    <p>Scaling from single-model to multi-model requires decomposing one monolithic <code class="inline-code">RunSimulationJob</code> into a fan-out/fan-in pattern orchestrated by Sidekiq, with Redis managing rate limits, batching, and deduplication.</p>
+
+    <h3>Job Hierarchy — Fan-Out / Fan-In Pattern</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Sidekiq Job Decomposition</div>
+      <pre class="mermaid">
+flowchart TB
+    User(["User clicks Run Simulation"])
+    User --> Master["RunSimulationJob\n(Master Orchestrator)"]
+    Master --> Batch["Sidekiq::Batch\ncreates N child jobs"]
+
+    Batch --> J1["SimulateCellJob\npersona_1 × topic_1 × groq"]
+    Batch --> J2["SimulateCellJob\npersona_1 × topic_1 × openai"]
+    Batch --> J3["SimulateCellJob\npersona_1 × topic_1 × claude"]
+    Batch --> J4["SimulateCellJob\npersona_1 × topic_1 × gemini"]
+    Batch --> J5["SimulateCellJob\npersona_2 × topic_1 × groq"]
+    Batch --> Jdots["... M personas × T topics × P providers"]
+    Batch --> JN["SimulateCellJob\npersona_M × topic_T × gemini"]
+
+    J1 & J2 & J3 & J4 & J5 & Jdots & JN --> RL["Redis Rate Limiter\nper provider"]
+    RL --> Adapters["LLM Provider Adapters"]
+    Adapters --> PG[("PostgreSQL\nSimulationResult per cell")]
+    PG --> Finalize["FinalizeSimulationJob\n(fan-in callback)"]
+    Finalize --> Agg["Aggregate scores\n+ model variance"]
+    Finalize --> Turbo["Turbo Stream\nfinal dashboard update"]
+      </pre>
+    </div>
+
+    <h3>Full Multi-Model Pipeline with Redis</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Complete Extension Architecture</div>
+      <pre class="mermaid">
+flowchart TB
+    subgraph WebLayer["Rails Web"]
+        Ctrl["SimulationsController"]
+        AJ["ActiveJob Client"]
+        Cable["Action Cable"]
+    end
+
+    subgraph RedisLayer["Redis 7 — Extended Usage"]
+        direction TB
+        SKQ["Sidekiq Queues\n• default\n• llm_groq\n• llm_openai\n• llm_anthropic\n• llm_gemini"]
+        RL["Rate Limit Keys\n• ratelimit:groq — INCR + EXPIRE\n• ratelimit:openai\n• ratelimit:anthropic\n• ratelimit:gemini"]
+        CB["Circuit Breaker Keys\n• circuit:groq:state\n• circuit:openai:failures"]
+        Cache["Semantic Cache\n• cache:prompt:{hash}\nTTL 24h — skip duplicate LLM calls"]
+        Batch["Sidekiq Batch Metadata\n• batch:{id}:pending\n• batch:{id}:complete"]
+        PS["Pub/Sub Channels\n• simulation_N_results\n• brand_N_score"]
+    end
+
+    subgraph SidekiqLayer["Sidekiq Workers"]
+        Master["RunSimulationJob\nMaster"]
+        Cell["SimulateCellJob\n× N cells"]
+        Final["FinalizeSimulationJob\nFan-in"]
+    end
+
+    subgraph Providers["LLM Providers"]
+        Groq["Groq API"]
+        OpenAI["OpenAI API"]
+        Anthropic["Anthropic API"]
+        Gemini["Google Gemini API"]
+    end
+
+    PG[("PostgreSQL")]
+
+    Ctrl -->|"perform_later"| AJ
+    AJ -->|"enqueue master"| SKQ
+    SKQ --> Master
+    Master -->|"create batch\nM×T×P child jobs"| Batch
+    Batch --> Cell
+    Cell -->|"check limit"| RL
+    Cell -->|"check circuit"| CB
+    Cell -->|"cache hit?"| Cache
+    Cell -->|"cache miss → call API"| Groq & OpenAI & Anthropic & Gemini
+    Groq & OpenAI & Anthropic & Gemini --> Cell
+    Cell -->|"store result"| PG
+    Cell -->|"increment batch done"| Batch
+    Cell -->|"broadcast partial"| PS
+    Batch -->|"all complete → callback"| Final
+    Final -->|"aggregate + variance"| PG
+    Final -->|"broadcast final"| PS
+    PS --> Cable
+      </pre>
+    </div>
+
+    <h3>SimulateCellJob Lifecycle with Rate Limiting</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    participant SK as Sidekiq Worker
+    participant Redis as Redis
+    participant Cache as Semantic Cache
+    participant RL as Rate Limiter
+    participant CB as Circuit Breaker
+    participant LLM as LLM Provider API
+    participant PG as PostgreSQL
+
+    SK->>Redis: Check circuit:{provider}:state
+    alt Circuit OPEN
+        SK->>SK: Skip or fallback to next provider
+    else Circuit CLOSED
+        SK->>Cache: GET cache:prompt:{hash}
+        alt Cache HIT
+            Cache-->>SK: Cached response — skip API call
+        else Cache MISS
+            SK->>RL: INCR ratelimit:{provider}
+            RL-->>SK: count vs limit
+            alt Rate limit exceeded
+                SK->>Redis: Re-enqueue with delay — Sidekiq scheduled
+            else Within limit
+                SK->>LLM: 3-turn conversation API call
+                alt API Success
+                    LLM-->>SK: Response
+                    SK->>Cache: SET cache:prompt:{hash} EX 86400
+                    SK->>Redis: Reset circuit failures
+                else API Failure
+                    SK->>Redis: INCR circuit:{provider}:failures
+                    SK->>Redis: Retry with backoff
+                end
+            end
+        end
+    end
+
+    SK->>PG: SimulationResult.create!(llm_provider, scores)
+    SK->>Redis: PUBLISH simulation_N_results — Turbo Stream
+      </pre>
+    </div>
+
+    <h3>Redis Data Structures for Multi-Model</h3>
+    <table>
+      <thead>
+        <tr><th>Redis Key Pattern</th><th>Type</th><th>Purpose</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="inline-code">sidekiq:queue:llm_{provider}</code></td><td>List</td><td>Per-provider job queues for isolation</td><td>llm_groq, llm_openai</td></tr>
+        <tr><td><code class="inline-code">ratelimit:{provider}</code></td><td>String (INCR)</td><td>Token bucket rate limiting per provider</td><td>ratelimit:openai → 45/60 per min</td></tr>
+        <tr><td><code class="inline-code">circuit:{provider}:state</code></td><td>String</td><td>Circuit breaker state (open/closed/half-open)</td><td>circuit:groq:state → closed</td></tr>
+        <tr><td><code class="inline-code">circuit:{provider}:failures</code></td><td>String (INCR)</td><td>Failure count with TTL for circuit trip</td><td>Trips at 5 failures in 60s</td></tr>
+        <tr><td><code class="inline-code">cache:prompt:{sha256}</code></td><td>String (JSON)</td><td>Semantic cache — skip duplicate LLM calls</td><td>TTL 24 hours</td></tr>
+        <tr><td><code class="inline-code">batch:{id}:pending</code></td><td>String (DECR)</td><td>Sidekiq Batch counter for fan-in</td><td>Starts at M×T×P, hits 0 → finalize</td></tr>
+        <tr><td><code class="inline-code">simulation:{job_id}:progress</code></td><td>Hash</td><td>Live progress tracking per model</td><td>{groq: 4/8, openai: 2/8}</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Job Batching — Work Calculation</h3>
+    <div class="card">
+      <p>Given a simulation with <strong>M personas</strong>, <strong>T topics</strong>, and <strong>P providers</strong>:</p>
+      <pre>Total SimulateCellJobs = M × T × P
+
+Example: 3 personas × 4 topics × 4 providers = 48 cell jobs
+
+With Sidekiq concurrency: 5 and avg LLM latency: 3s
+  Sequential (current):  12 cells × 3s = 36s (single provider)
+  Fan-out (multi-model): 48 cells / 5 workers × 3s ≈ 29s (4 providers!)
+  
+  + Redis rate limits may throttle per provider
+  + Semantic cache can skip 20-40% of duplicate prompts</pre>
+    </div>
+
+    <h3>Per-Provider Sidekiq Queues</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-label">Queue Isolation — Prevent One Slow Provider Blocking Others</div>
+      <pre class="mermaid">
+flowchart LR
+    Master["RunSimulationJob"] --> Batch["Sidekiq::Batch"]
+
+    Batch --> QG["queue:llm_groq\nfast — 30 req/min"]
+    Batch --> QO["queue:llm_openai\nmedium — 60 req/min"]
+    Batch --> QA["queue:llm_anthropic\nmedium — 50 req/min"]
+    Batch --> QGem["queue:llm_gemini\nslow — 15 req/min"]
+
+    QG --> WG["Worker Pool\nGroq cells"]
+    QO --> WO["Worker Pool\nOpenAI cells"]
+    QA --> WA["Worker Pool\nAnthropic cells"]
+    QGem --> WGem["Worker Pool\nGemini cells"]
+
+    WG & WO & WA & WGem --> Finalize["FinalizeSimulationJob\nwhen batch complete"]
+      </pre>
+    </div>
+
+    <div class="highlight-box green">
+      <strong>Why per-provider queues?</strong> If Gemini is slow or rate-limited, it won't block Groq cells from completing. Each queue has its own concurrency and rate limit, so fast providers finish first and stream partial results to the UI via Turbo Streams.
+    </div>
+
+    <h3>Live Progress via Redis Hash + Turbo Streams</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    participant Cell as SimulateCellJob
+    participant Redis as Redis Hash
+    participant PS as Redis Pub/Sub
+    participant UI as Browser Dashboard
+
+    Note over UI: Shows: Groq 0/12 — OpenAI 0/12 — Claude 0/12 — Gemini 0/12
+
+    Cell->>Redis: HINCRBY simulation:42:progress groq 1
+    Cell->>PS: broadcast progress bar update
+    PS->>UI: Turbo Stream — Groq 1/12 ✓
+
+    Cell->>Redis: HINCRBY simulation:42:progress openai 1
+    Cell->>PS: broadcast progress bar update
+    PS->>UI: Turbo Stream — OpenAI 1/12 ✓
+
+    Note over UI: Partial results appear as each cell completes
+
+    Cell->>Redis: HINCRBY simulation:42:progress gemini 1
+    Note over Redis: All providers at 12/12
+    Redis->>Cell: Trigger FinalizeSimulationJob
+    Cell->>PS: broadcast final GEO score + variance alert
+    PS->>UI: Turbo Stream — composite score: 61.5, variance: HIGH
+      </pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="api">
+    <h2><span class="num">8</span> Future External API</h2>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    Client["External Client"] --> GW["API Gateway"]
+    GW --> Auth["API Key Auth"]
+    Auth --> SimAPI["POST /api/v1/simulations"]
+
+    SimAPI --> Params{"Request params"}
+    Params -->|"models: groq,openai"| Router["LlmRouterService"]
+    Params -->|"strategy: fan_out"| Router
+    Params -->|"strategy: fallback"| Router
+
+    Router --> Async["Sidekiq Job Queue"]
+    Async --> Webhook["Webhook callback\non completion"]
+    Async --> Poll["GET /simulations/:id/status"]
+      </pre>
+    </div>
+
+    <h3>Example Request</h3>
+    <pre>POST /api/v1/brands/ecobottle/simulations
+{
+  "persona_ids": [1, 2],
+  "topic_ids": [3, 4],
+  "models": [
+    "groq:llama-3.2-90b",
+    "openai:gpt-4o",
+    "anthropic:claude-3-5-sonnet"
+  ],
+  "strategy": "fan_out",
+  "webhook_url": "https://client.app/hooks/geo-results"
+}</pre>
+
+    <h3>Example Response</h3>
+    <pre>{
+  "simulation_job_id": 42,
+  "status": "complete",
+  "composite_geo_score": 61.5,
+  "model_variance": 0.46,
+  "results_by_model": {
+    "groq":     { "geo_score": 78, "latency_ms": 890,  "cells": "8/8" },
+    "openai":   { "geo_score": 32, "latency_ms": 2100, "cells": "8/8" },
+    "anthropic":{ "geo_score": 65, "latency_ms": 1800, "cells": "8/8" }
+  },
+  "alerts": [
+    {
+      "type": "high_variance",
+      "message": "Brand invisible on GPT-4o but visible elsewhere"
+    }
+  ]
+}</pre>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="gap">
+    <h2><span class="num">9</span> Current vs. Multi-Model — Gap Analysis</h2>
+    <table>
+      <thead>
+        <tr><th>Capability</th><th>Today</th><th>Multi-Model Future</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>LLM providers</td><td>Groq only</td><td>Groq, OpenAI, Anthropic, Google</td></tr>
+        <tr><td>Model selection</td><td>Hardcoded constant</td><td>Per-request / per-tier routing</td></tr>
+        <tr><td><code class="inline-code">llm_provider</code> column</td><td>Exists, unused</td><td>Populated per result</td></tr>
+        <tr><td>Job structure</td><td>Single RunSimulationJob</td><td>Master → SimulateCellJob × N → Finalize</td></tr>
+        <tr><td>Parallel model calls</td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-yes">Fan-out with Sidekiq::Batch</span></td></tr>
+        <tr><td>Fallback on failure</td><td>Retry same provider (3×)</td><td>Cross-provider fallback chain</td></tr>
+        <tr><td>Rate limiting</td><td><span class="tag tag-no">None</span></td><td>Redis INCR per provider</td></tr>
+        <tr><td>Semantic caching</td><td><span class="tag tag-no">None</span></td><td>Redis cache:prompt:{hash}</td></tr>
+        <tr><td>Circuit breaker</td><td><span class="tag tag-no">None</span></td><td>Redis circuit:{provider}:state</td></tr>
+        <tr><td>Per-provider queues</td><td>Single <code class="inline-code">default</code> queue</td><td>llm_groq, llm_openai, etc.</td></tr>
+        <tr><td>Variance detection</td><td><span class="tag tag-no">No</span></td><td>Flag when models disagree >30pts</td></tr>
+        <tr><td>Live progress</td><td>Per-result Turbo Stream</td><td>Per-model progress bars via Redis Hash</td></tr>
+        <tr><td>External REST API</td><td><span class="tag tag-no">No</span></td><td>Webhook + polling API</td></tr>
+        <tr><td>Cost tracking</td><td><span class="tag tag-no">No</span></td><td>Token count + latency per model</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  Parsnipp-Mini v0.1.0 — Technical Architecture Diagrams &nbsp;|&nbsp; Generated June 2025
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1a2332',
+      primaryTextColor: '#e7ecf3',
+      primaryBorderColor: '#2d3a4f',
+      lineColor: '#3b82f6',
+      secondaryColor: '#243044',
+      tertiaryColor: '#0f1419',
+      noteBkgColor: '#243044',
+      noteTextColor: '#e7ecf3',
+      actorBkg: '#1a2332',
+      actorBorder: '#3b82f6',
+      actorTextColor: '#e7ecf3',
+      signalColor: '#8b9cb3',
+      labelBoxBkgColor: '#243044',
+      labelBoxBorderColor: '#2d3a4f',
+      labelTextColor: '#e7ecf3',
+      loopTextColor: '#8b9cb3',
+      activationBkgColor: '#243044',
+      activationBorderColor: '#3b82f6',
+      sequenceNumberColor: '#8b9cb3',
+      fontFamily: '"Segoe UI", system-ui, sans-serif'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true },
+    sequence: { mirrorActors: false, messageMargin: 40 }
+  });
+</script>
+
+</body>
+</html>

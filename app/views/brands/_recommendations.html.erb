@@ -1,0 +1,23 @@
+<% if recommendations.any? %>
+  <ol class="recommendations-list">
+    <% recommendations.each do |rec| %>
+      <li class="recommendation-item priority-<%= rec.priority %>">
+        <div class="rec-header">
+          <span class="priority-badge">P<%= rec.priority %></span>
+          <strong><%= rec.title %></strong>
+          <span class="status status-<%= rec.status %>"><%= rec.status %></span>
+        </div>
+        <p><%= rec.description %></p>
+        <% if rec.status == "pending" %>
+          <%= button_to "Mark Implemented",
+                brand_recommendation_path(brand, rec),
+                method: :patch,
+                params: { recommendation: { status: "implemented" } },
+                class: "btn btn-small" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <p class="empty">No recommendations yet. Complete a site audit to get started.</p>
+<% end %>

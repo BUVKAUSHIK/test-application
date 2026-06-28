@@ -1,0 +1,38 @@
+<h2>Add Persona for <%= @brand.name %></h2>
+
+<%= form_with model: [@brand, @persona], local: true, class: "form" do |f| %>
+  <% if @persona.errors.any? %>
+    <div class="errors">
+      <ul>
+        <% @persona.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :description %>
+    <%= f.text_area :description, rows: 3 %>
+  </div>
+
+  <div class="field">
+    <%= f.label :age_range %>
+    <%= f.text_field :age_range, placeholder: "25-35" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :interests %>
+    <%= f.text_area :interests, rows: 2, placeholder: "Technology, marketing, startups" %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Add Persona", class: "btn btn-primary" %>
+    <%= link_to "Cancel", @brand, class: "btn" %>
+  </div>
+<% end %>

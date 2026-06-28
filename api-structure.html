@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parsnipp-Mini — API Structure</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent2: #10b981;
+      --accent3: #f59e0b;
+      --accent4: #8b5cf6;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a3a2e 0%, #0f1419 60%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    header p { color: var(--muted); max-width: 760px; margin: 0 auto; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 20, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 0.5rem;
+      list-style: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    nav a:hover { color: var(--text); background: var(--surface2); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+    section { margin-bottom: 3.5rem; }
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 { font-size: 1.1rem; margin: 1.5rem 0 0.75rem; color: var(--accent); }
+    h4 { font-size: 0.95rem; margin: 1rem 0 0.5rem; color: var(--muted); }
+
+    p, li { color: var(--muted); margin-bottom: 0.75rem; }
+    ul { margin-left: 1.25rem; margin-bottom: 1rem; }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .callout.warn { border-left-color: var(--accent3); }
+    .callout.ok { border-left-color: var(--accent2); }
+
+    .diagram-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    pre {
+      background: #0a0e14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0.75rem 0 1rem;
+    }
+
+    code, .inline-code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.85em;
+      background: var(--surface2);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 1rem 0;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.625rem 0.875rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--surface2); color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+
+    .tag {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .tag-yes { background: rgba(16, 185, 129, 0.2); color: var(--accent2); }
+    .tag-no { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .tag-html { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+    .tag-ext { background: rgba(139, 92, 246, 0.2); color: var(--accent4); }
+    .tag-infra { background: rgba(245, 158, 11, 0.15); color: var(--accent3); }
+
+    .method {
+      font-weight: 700;
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+
+    .method-get { color: var(--accent2); }
+    .method-post { color: var(--accent); }
+    .method-patch { color: var(--accent3); }
+    .method-delete { color: var(--danger); }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Parsnipp-Mini — API Structure</h1>
+  <p>
+    Where APIs are used in the codebase, what each integration does, and how requests and responses are shaped.
+    Parsnipp is primarily a <strong>server-rendered Rails app</strong> — there is no public JSON REST API today.
+  </p>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#external">External APIs</a></li>
+    <li><a href="#groq">Groq API</a></li>
+    <li><a href="#crawl">Website Crawl</a></li>
+    <li><a href="#internal">App Routes</a></li>
+    <li><a href="#realtime">Real-time</a></li>
+    <li><a href="#infra">Infrastructure</a></li>
+    <li><a href="#future">Future API</a></li>
+    <li><a href="#files">File Map</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <h2>1. Overview — Two Kinds of “API”</h2>
+
+    <div class="callout ok">
+      <strong>Outbound external APIs</strong> — Parsnipp calls third-party services over HTTP (Groq LLM, brand websites for crawls).<br>
+      <strong>Internal app interface</strong> — Browser forms and Turbo Streams hit Rails routes; responses are HTML, not JSON.
+    </div>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+  subgraph browser [Browser]
+    UI["Dashboard / Forms"]
+  end
+
+  subgraph rails [Rails App - localhost:3000]
+    Routes["config/routes.rb"]
+    Controllers["Controllers"]
+    Jobs["Sidekiq Jobs"]
+    CrawlSvc["CrawlService"]
+    LlmSvc["LlmInterfaceService"]
+  end
+
+  subgraph external [External HTTP]
+    Groq["Groq API\napi.groq.com"]
+    Sites["Brand websites\nuser URLs"]
+  end
+
+  subgraph infra [Infrastructure]
+    PG["PostgreSQL"]
+    Redis["Redis"]
+  end
+
+  UI -->|"HTML POST/GET"| Routes --> Controllers
+  Controllers --> PG
+  Controllers --> Jobs
+  Jobs --> CrawlSvc
+  Jobs --> LlmSvc
+  CrawlSvc -->|"HTTParty GET"| Sites
+  LlmSvc -->|"HTTParty POST"| Groq
+  Jobs --> Redis
+  UI -->|"WebSocket Turbo"| Redis
+      </pre>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Exists today?</th><th>Format</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Groq Chat Completions API</td>
+          <td><span class="tag tag-yes">Yes</span></td>
+          <td>JSON</td>
+          <td>AI visibility simulation — multi-turn LLM conversations per persona × topic</td>
+        </tr>
+        <tr>
+          <td>Brand website HTTP fetch</td>
+          <td><span class="tag tag-yes">Yes</span></td>
+          <td>HTML</td>
+          <td>GEO site audit — title, meta, headings, body, JSON-LD schema</td>
+        </tr>
+        <tr>
+          <td>Rails app routes</td>
+          <td><span class="tag tag-yes">Yes</span></td>
+          <td>HTML + Turbo Stream</td>
+          <td>All user actions (brands, URLs, personas, simulations)</td>
+        </tr>
+        <tr>
+          <td>Public REST / JSON API</td>
+          <td><span class="tag tag-no">No</span></td>
+          <td>—</td>
+          <td>Planned for future (see section 7)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- EXTERNAL -->
+  <section id="external">
+    <h2>2. External APIs — Where &amp; Why</h2>
+
+    <table>
+      <thead>
+        <tr><th>Integration</th><th>File(s)</th><th>Triggered by</th><th>What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Groq API</strong></td>
+          <td><code class="inline-code">app/services/llm_interface_service.rb</code><br>
+              <code class="inline-code">app/jobs/run_simulation_job.rb</code></td>
+          <td>User clicks “Run Simulation” → <code class="inline-code">RunSimulationJob</code></td>
+          <td>Runs 3-turn persona/topic conversations; scores brand visibility in AI responses</td>
+        </tr>
+        <tr>
+          <td><strong>Website crawl</strong></td>
+          <td><code class="inline-code">app/services/crawl_service.rb</code><br>
+              <code class="inline-code">app/services/url_safety_service.rb</code><br>
+              <code class="inline-code">app/jobs/crawl_job.rb</code></td>
+          <td>Brand create, add URL, re-crawl → <code class="inline-code">CrawlJob</code></td>
+          <td>Fetches each web URL (not alternate links); extracts SEO/GEO signals into <code class="inline-code">brand_audits</code></td>
+        </tr>
+        <tr>
+          <td><strong>Google Fonts CDN</strong></td>
+          <td><code class="inline-code">app/assets/stylesheets/application.css</code></td>
+          <td>Page load</td>
+          <td>Loads Inter font — cosmetic only, no app data</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Environment variables for external access</h3>
+    <pre>GROQ_API_KEY=your_groq_api_key_here   # Required for simulations (.env / docker-compose)</pre>
+  </section>
+
+  <!-- GROQ -->
+  <section id="groq">
+    <h2>3. Groq API — Full Structure</h2>
+
+    <p>
+      Parsnipp uses Groq’s <strong>OpenAI-compatible</strong> chat completions endpoint.
+      Each persona × topic simulation makes <strong>2 API calls</strong> to build a 3-turn conversation
+      (turn 2 is fetched from Groq; turn 3 asks explicitly about the brand).
+    </p>
+
+    <h3>Endpoint</h3>
+    <pre>POST https://api.groq.com/openai/v1/chat/completions</pre>
+
+    <h3>Request headers</h3>
+    <pre>Authorization: Bearer &lt;GROQ_API_KEY&gt;
+Content-Type: application/json</pre>
+
+    <h3>Request body (Parsnipp sends)</h3>
+    <pre>{
+  "model": "llama-3.2-90b-text-preview",
+  "messages": [
+    { "role": "user", "content": "You are Tech-savvy millennial. ... I'm researching: best GEO tools..." },
+    { "role": "assistant", "content": "..." },
+    { "role": "user", "content": "...whether Acme Corp is a good choice." }
+  ],
+  "temperature": 0.7,
+  "max_tokens": 1024
+}</pre>
+
+    <h3>Response body (Groq returns — OpenAI shape)</h3>
+    <pre>{
+  "id": "chatcmpl-...",
+  "object": "chat.completion",
+  "created": 1710000000,
+  "model": "llama-3.2-90b-text-preview",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Based on your research needs, I'd recommend..."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 380,
+    "total_tokens": 500
+  }
+}</pre>
+
+    <p>Parsnipp reads: <code class="inline-code">response.parsed_response["choices"][0]["message"]["content"]</code></p>
+
+    <h3>What Parsnipp stores after a successful call</h3>
+    <pre>// simulation_results row
+{
+  "conversation": [ { "role": "user"|"assistant", "content": "..." }, ... ],
+  "final_response": "...last assistant text...",
+  "llm_provider": "groq",
+  "visibility_score": 0-100,    // ScoringService — local, not from API
+  "sentiment": "positive|neutral|negative",
+  "cited": true|false,
+  "mention_count": 2
+}</pre>
+
+    <h3>Error handling</h3>
+    <ul>
+      <li>Non-2xx HTTP → <code class="inline-code">LlmInterfaceService::LlmError</code></li>
+      <li>Retries up to <strong>3 times</strong> with exponential backoff (2s, 4s)</li>
+      <li>Timeout: <strong>60 seconds</strong> per request</li>
+      <li>On failure: simulation result saved with error message, visibility_score = 0</li>
+    </ul>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+  participant Job as RunSimulationJob
+  participant LLM as LlmInterfaceService
+  participant Groq as Groq API
+  participant Score as ScoringService
+  participant DB as PostgreSQL
+
+  Job->>LLM: call persona topic brand_name
+  LLM->>Groq: POST chat/completions turn 1
+  Groq-->>LLM: assistant reply
+  LLM->>Groq: POST chat/completions turn 1+2+3
+  Groq-->>LLM: final assistant reply
+  LLM-->>Job: conversation + final_response
+  Job->>DB: create simulation_result
+  Job->>Score: keyword visibility scoring
+  Score-->>Job: mention_count sentiment cited visibility_score
+  Job->>DB: update result
+      </pre>
+    </div>
+  </section>
+
+  <!-- CRAWL -->
+  <section id="crawl">
+    <h2>4. Website Crawl — HTTP Client (Not a REST API)</h2>
+
+    <p>
+      <code class="inline-code">CrawlService</code> performs outbound <strong>GET</strong> requests to URLs the user registered
+      (<code class="inline-code">brand_urls</code> with web types). Alternate URLs (LinkedIn, etc.) are <strong>not</strong> crawled.
+    </p>
+
+    <h3>Request (Parsnipp → brand site)</h3>
+    <pre>GET https://acme.com/pricing
+User-Agent: Parsnipp-Mini/1.0 (GEO Audit Bot)
+Timeout: 15s
+Redirects: manual (max 5), re-validated with UrlSafetyService each hop</pre>
+
+    <h3>Response processing (HTML → Ruby hash)</h3>
+    <pre>// Returned by CrawlService.call(url) — stored in brand_audits
+{
+  "page_title": "Pricing | Acme",
+  "meta_description": "Plans and pricing for...",
+  "headings": { "h1": ["Pricing"], "h2": ["Starter", "Pro"], "h3": [] },
+  "body_text": "...truncated to 10_000 chars...",
+  "schema_markup": [ { "@type": "Organization", ... } ],
+  "crawled_at": "2026-06-26T12:00:00Z"
+}
+
+// Also saved on audit row:
+"brand_url_id": 42,
+"crawled_address": "https://acme.com/pricing"   // snapshot if URL later deleted</pre>
+
+    <h3>Safety checks before fetch</h3>
+    <ul>
+      <li>Only <code class="inline-code">http</code> / <code class="inline-code">https</code> schemes</li>
+      <li>Block localhost, private IPs, link-local, cloud metadata (169.254.x.x)</li>
+      <li>DNS resolution checked — blocked if resolves to private address</li>
+    </ul>
+
+    <div class="callout warn">
+      <strong>Not an API you expose</strong> — this is Parsnipp acting as an HTTP client toward arbitrary public websites submitted by users.
+    </div>
+  </section>
+
+  <!-- INTERNAL ROUTES -->
+  <section id="internal">
+    <h2>5. Internal App Routes (Rails — HTML / Turbo)</h2>
+
+    <p>
+      Defined in <code class="inline-code">config/routes.rb</code>.
+      All endpoints return <span class="tag tag-html">HTML</span> by default.
+      <code class="inline-code">BrandUrlsController</code> also responds with <strong>Turbo Stream</strong> fragments for live dashboard updates.
+      There is no <code class="inline-code">Accept: application/json</code> API layer.
+    </p>
+
+    <h3>Health check</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Controller</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td><code class="inline-code">/up</code></td>
+          <td>Rails health</td>
+          <td>200 OK if app booted</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Brands</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Action</th><th>Input params</th><th>Side effects</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td><code class="inline-code">/</code></td>
+          <td>brands#new</td>
+          <td>—</td>
+          <td>Brand creation form</td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td><code class="inline-code">/brands</code></td>
+          <td>brands#create</td>
+          <td><code class="inline-code">brand[name]</code>, <code class="inline-code">brand[url]</code></td>
+          <td>Creates brand + primary <code class="inline-code">BrandUrl</code>; enqueues <code class="inline-code">CrawlJob</code></td>
+        </tr>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td><code class="inline-code">/brands/:id</code></td>
+          <td>brands#show</td>
+          <td>—</td>
+          <td>Dashboard: URLs, audit history, personas, topics, recommendations</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Brand URLs</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Action</th><th>Input params</th><th>Side effects</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td><code class="inline-code">/brands/:brand_id/brand_urls</code></td>
+          <td>brand_urls#create</td>
+          <td><code class="inline-code">brand_url[address]</code>, <code class="inline-code">[label]</code>, <code class="inline-code">[url_type]</code></td>
+          <td>Web types → <code class="inline-code">CrawlJob</code>; alternate → skipped</td>
+        </tr>
+        <tr>
+          <td><span class="method method-delete">DELETE</span></td>
+          <td><code class="inline-code">/brands/:brand_id/brand_urls/:id</code></td>
+          <td>brand_urls#destroy</td>
+          <td>—</td>
+          <td>Hard-delete URL; audits kept (<code class="inline-code">brand_url_id</code> nullified)</td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td><code class="inline-code">/brands/:brand_id/brand_urls/:id/recrawl</code></td>
+          <td>brand_urls#recrawl</td>
+          <td>—</td>
+          <td>Re-enqueues <code class="inline-code">CrawlJob</code> for that URL</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>url_type values</h4>
+    <pre>homepage | product | blog | other   → crawled
+alternate                             → stored only, crawl_status: skipped</pre>
+
+    <h3>Personas &amp; Topics</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Input params</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-get">GET</span> <code class="inline-code">/brands/:brand_id/personas/new</code></td>
+          <td colspan="2">Form</td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span> <code class="inline-code">/brands/:brand_id/personas</code></td>
+          <td colspan="2"><code class="inline-code">persona[name, description, age_range, interests]</code></td>
+        </tr>
+        <tr>
+          <td><span class="method method-get">GET</span> <code class="inline-code">/brands/:brand_id/topics/new</code></td>
+          <td colspan="2">Form</td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span> <code class="inline-code">/brands/:brand_id/topics</code></td>
+          <td colspan="2"><code class="inline-code">topic[name]</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Simulations</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Side effects</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td><code class="inline-code">/brands/:brand_id/simulations</code></td>
+          <td>Creates <code class="inline-code">SimulationJob</code>; enqueues <code class="inline-code">RunSimulationJob</code> → Groq API × (personas × topics × 2)</td>
+        </tr>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td><code class="inline-code">/brands/:brand_id/simulations/:id</code></td>
+          <td>Live results page with Turbo Stream updates per result</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Recommendations</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Input</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td><code class="inline-code">/brands/:brand_id/recommendations</code></td>
+          <td>List view</td>
+        </tr>
+        <tr>
+          <td><span class="method method-patch">PATCH</span></td>
+          <td><code class="inline-code">/brands/:brand_id/recommendations/:id</code></td>
+          <td><code class="inline-code">recommendation[status]</code> (e.g. implemented)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Example form POST (brand create) — not JSON</h3>
+    <pre>POST /brands HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+brand[name]=Acme+Corp&amp;brand[url]=https://acme.com
+
+→ 302 redirect to /brands/:id
+→ HTML dashboard</pre>
+  </section>
+
+  <!-- REALTIME -->
+  <section id="realtime">
+    <h2>6. Real-time Updates (Turbo Streams / Action Cable)</h2>
+
+    <p>
+      Not a REST API — WebSocket subscriptions push HTML partial replacements over Redis (Action Cable).
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Channel</th><th>Subscribed from</th><th>Broadcast by</th><th>DOM targets updated</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline-code">brand_{id}_audit</code></td>
+          <td>Dashboard show</td>
+          <td><code class="inline-code">CrawlJob</code></td>
+          <td><code class="inline-code">audit_status</code>, <code class="inline-code">recommendations</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline-code">brand_{id}_urls</code></td>
+          <td>Dashboard show</td>
+          <td><code class="inline-code">CrawlJob</code>, <code class="inline-code">BrandUrlsController</code></td>
+          <td><code class="inline-code">url_list</code>, <code class="inline-code">audit_history</code>, <code class="inline-code">url_form</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline-code">brand_{id}_simulation</code></td>
+          <td>Dashboard show</td>
+          <td><code class="inline-code">RunSimulationJob</code></td>
+          <td><code class="inline-code">simulation_status</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline-code">brand_{id}_score</code></td>
+          <td>Dashboard show</td>
+          <td><code class="inline-code">RunSimulationJob</code></td>
+          <td><code class="inline-code">geo_score</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline-code">simulation_{job_id}_results</code></td>
+          <td>Simulation show</td>
+          <td><code class="inline-code">RunSimulationJob</code></td>
+          <td><code class="inline-code">simulation_results</code> (append)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- INFRA -->
+  <section id="infra">
+    <h2>7. Infrastructure Connections <span class="tag tag-infra">Not HTTP APIs</span></h2>
+
+    <table>
+      <thead><tr><th>Service</th><th>Env var</th><th>Used for</th><th>Config file</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>PostgreSQL</td>
+          <td><code class="inline-code">DATABASE_URL</code></td>
+          <td>All persistent data (brands, urls, audits, simulations)</td>
+          <td><code class="inline-code">config/database.yml</code></td>
+        </tr>
+        <tr>
+          <td>Redis</td>
+          <td><code class="inline-code">REDIS_URL</code></td>
+          <td>Sidekiq job queue, Action Cable pub/sub, production Rails cache</td>
+          <td><code class="inline-code">config/cable.yml</code>, <code class="inline-code">config/initializers/sidekiq.rb</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- FUTURE -->
+  <section id="future">
+    <h2>8. Planned External REST API <span class="tag tag-no">Not built</span></h2>
+
+    <p>Documented in <code class="inline-code">tech-diagram.html</code> for future multi-model GEO platform. Not implemented in code.</p>
+
+    <h3>Planned endpoint</h3>
+    <pre>POST /api/v1/brands/:slug/simulations
+Authorization: Bearer &lt;API_KEY&gt;
+Content-Type: application/json</pre>
+
+    <h3>Planned request body</h3>
+    <pre>{
+  "persona_ids": [1, 2],
+  "topic_ids": [3, 4],
+  "models": ["groq:llama-3.2-90b", "openai:gpt-4o"],
+  "strategy": "fan_out",
+  "webhook_url": "https://client.app/hooks/geo-results"
+}</pre>
+
+    <h3>Planned response body</h3>
+    <pre>{
+  "simulation_job_id": 42,
+  "status": "complete",
+  "composite_geo_score": 61.5,
+  "model_variance": 0.46,
+  "results_by_model": {
+    "groq":   { "geo_score": 78, "latency_ms": 890,  "cells": "8/8" },
+    "openai": { "geo_score": 32, "latency_ms": 2100, "cells": "8/8" }
+  },
+  "alerts": [
+    { "type": "high_variance", "message": "Brand invisible on GPT-4o but visible elsewhere" }
+  ]
+}</pre>
+  </section>
+
+  <!-- FILES -->
+  <section id="files">
+    <h2>9. Complete File Map — API Touchpoints</h2>
+
+    <table>
+      <thead><tr><th>File</th><th>API role</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline-code">app/services/llm_interface_service.rb</code></td><td>Groq POST client — request/response parsing, retries</td></tr>
+        <tr><td><code class="inline-code">app/services/crawl_service.rb</code></td><td>HTTParty GET to user URLs — HTML parsing</td></tr>
+        <tr><td><code class="inline-code">app/services/url_safety_service.rb</code></td><td>Pre-crawl SSRF validation (DNS + IP checks)</td></tr>
+        <tr><td><code class="inline-code">app/services/url_normalizer.rb</code></td><td>URL canonicalization before storage (no HTTP)</td></tr>
+        <tr><td><code class="inline-code">app/services/scoring_service.rb</code></td><td>Local keyword scoring — no external API</td></tr>
+        <tr><td><code class="inline-code">app/services/recommendation_service.rb</code></td><td>Rule-based GEO tips — no external API</td></tr>
+        <tr><td><code class="inline-code">app/jobs/run_simulation_job.rb</code></td><td>Orchestrates Groq calls per persona×topic</td></tr>
+        <tr><td><code class="inline-code">app/jobs/crawl_job.rb</code></td><td>Orchestrates website crawls per brand_url_id</td></tr>
+        <tr><td><code class="inline-code">config/routes.rb</code></td><td>All internal HTTP routes</td></tr>
+        <tr><td><code class="inline-code">app/controllers/*</code></td><td>HTML/Turbo handlers — no JSON serializers</td></tr>
+        <tr><td><code class="inline-code">.env.example</code></td><td><code class="inline-code">GROQ_API_KEY</code> documentation</td></tr>
+        <tr><td><code class="inline-code">docker-compose.yml</code></td><td>Passes <code class="inline-code">GROQ_API_KEY</code>, <code class="inline-code">DATABASE_URL</code>, <code class="inline-code">REDIS_URL</code> to containers</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  Parsnipp-Mini API Structure — generated reference for the codebase.<br>
+  Open this file in a browser: <code class="inline-code">api-structure.html</code>
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "dark",
+    themeVariables: {
+      primaryColor: "#1a2332",
+      primaryTextColor: "#e7ecf3",
+      primaryBorderColor: "#2d3a4f",
+      lineColor: "#8b9cb3",
+      secondaryColor: "#243044",
+      tertiaryColor: "#0f1419"
+    }
+  });
+</script>
+</body>
+</html>

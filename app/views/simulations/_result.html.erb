@@ -1,0 +1,28 @@
+<div class="result-card" id="result_<%= result.id %>">
+  <div class="result-header">
+    <h4><%= result.persona.name %> × <%= result.topic.name %></h4>
+    <div class="result-badges">
+      <span class="badge score-badge">Visibility: <%= result.visibility_score %></span>
+      <span class="badge sentiment-<%= result.sentiment %>"><%= result.sentiment %></span>
+      <% if result.cited %>
+        <span class="badge cited-badge">Cited</span>
+      <% end %>
+      <span class="badge">Mentions: <%= result.mention_count %></span>
+    </div>
+  </div>
+
+  <div class="conversation">
+    <h5>Conversation</h5>
+    <% Array(result.conversation).each do |turn| %>
+      <div class="turn turn-<%= turn["role"] %>">
+        <span class="turn-role"><%= turn["role"] %></span>
+        <p><%= turn["content"] %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="final-response">
+    <h5>Final Response</h5>
+    <p><%= result.final_response %></p>
+  </div>
+</div>

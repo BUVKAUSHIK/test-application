@@ -1,0 +1,8 @@
+<ul class="url-list">
+  <% brand.brand_urls.ordered.each do |brand_url| %>
+    <%= render "brand_urls/url_row", brand: brand, brand_url: brand_url %>
+  <% end %>
+  <% if brand.brand_urls.empty? %>
+    <li class="empty">No URLs yet.</li>
+  <% end %>
+</ul>

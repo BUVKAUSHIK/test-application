@@ -1,0 +1,15 @@
+<% status_class = case brand_url.crawl_status
+                  when "complete" then "status-complete"
+                  when "crawling" then "status-running"
+                  when "failed" then "status-failed"
+                  when "skipped" then "status-skipped"
+                  else "status-pending"
+                  end %>
+<% status_label = case brand_url.crawl_status
+                  when "complete" then "Complete"
+                  when "crawling" then "Crawling"
+                  when "failed" then "Failed"
+                  when "skipped" then "Not audited"
+                  else "Pending"
+                  end %>
+<span class="status <%= status_class %>"><%= status_label %></span>

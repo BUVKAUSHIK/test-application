@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parsnipp Playbook — Files, Features &amp; Talking to Engineers</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419; --surface: #1a2332; --surface2: #243044; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9cb3; --accent: #3b82f6; --accent2: #10b981;
+      --accent3: #f59e0b; --accent4: #8b5cf6; --danger: #ef4444;
+      --safe: #34d399; --caution: #fbbf24; --avoid: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    header { background: linear-gradient(135deg, #1a3a2a 0%, #0f1419 60%); border-bottom: 1px solid var(--border); padding: 2.5rem 2rem; text-align: center; }
+    header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    header p { color: var(--muted); max-width: 780px; margin: 0 auto; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(15,20,25,0.93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0.7rem 1rem; overflow-x: auto; }
+    nav ul { display: flex; gap: 0.4rem; list-style: none; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.8rem; padding: 0.35rem 0.65rem; border-radius: 6px; white-space: nowrap; }
+    nav a:hover { color: var(--text); background: var(--surface2); }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 4rem; }
+    section h2 { font-size: 1.45rem; font-weight: 600; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); }
+    section h3 { font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.65rem; color: var(--accent2); }
+    section h4 { font-size: 0.92rem; font-weight: 600; margin: 1rem 0 0.4rem; color: var(--accent); }
+    p, li { color: #c5d0de; margin-bottom: 0.7rem; }
+    ul, ol { padding-left: 1.4rem; margin-bottom: 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.84rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface2); font-weight: 600; }
+    td { background: var(--surface); }
+    tr:hover td { background: var(--surface2); }
+    .diagram-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin: 1rem 0; overflow-x: auto; }
+    pre { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.5; margin: 0.75rem 0; color: #a5d6ff; font-family: Consolas, monospace; }
+    code, .ic { font-family: Consolas, monospace; background: var(--surface2); padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.84em; }
+    .pill { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .pill-safe { background: rgba(52,211,153,0.2); color: var(--safe); }
+    .pill-caution { background: rgba(251,191,36,0.2); color: var(--caution); }
+    .pill-avoid { background: rgba(248,113,113,0.2); color: var(--avoid); }
+    .box { border-left: 4px solid var(--accent); background: rgba(59,130,246,0.08); padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+    .box.green { border-color: var(--accent2); background: rgba(16,185,129,0.08); }
+    .box.amber { border-color: var(--accent3); background: rgba(245,158,11,0.08); }
+    .box.red { border-color: var(--danger); background: rgba(239,68,68,0.08); }
+    .box.purple { border-color: var(--accent4); background: rgba(139,92,246,0.08); }
+    .scenario { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0; }
+    .scenario-header { background: var(--surface2); padding: 0.85rem 1.25rem; font-weight: 600; border-bottom: 1px solid var(--border); }
+    .scenario-body { padding: 1.25rem; }
+    .dialogue { margin: 0.75rem 0; }
+    .dialogue .who { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.2rem; }
+    .dialogue .you { color: #93c5fd; }
+    .dialogue .senior { color: #c4b5fd; }
+    .dialogue .block { background: #0d1117; border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.88rem; border: 1px solid var(--border); }
+    .lesson { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; font-size: 0.88rem; }
+    .lesson strong { color: var(--accent2); }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { padding: 0.4rem 0 0.4rem 1.75rem; position: relative; }
+    .checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--accent); }
+    .folder-tree { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; font-family: Consolas, monospace; font-size: 0.78rem; line-height: 1.7; color: #8b9cb3; overflow-x: auto; white-space: pre; }
+    .folder-tree .hl { color: #fbbf24; font-weight: bold; }
+    .folder-tree .desc { color: #6b7280; }
+    footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    .num { background: var(--accent4); color: #fff; font-size: 0.72rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-right: 0.4rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Parsnipp Playbook</h1>
+  <p>A plain-English guide to every file, how Redis &amp; Sidekiq work, how to request features, and how to reason with a senior engineer — even if you've never written Ruby</p>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#start">Start Here</a></li>
+    <li><a href="#analogy">Restaurant Analogy</a></li>
+    <li><a href="#map">File Map</a></li>
+    <li><a href="#every-file">Every File</a></li>
+    <li><a href="#redis-sidekiq">Redis &amp; Sidekiq</a></li>
+    <li><a href="#add-feature">Adding a Feature</a></li>
+    <li><a href="#ask">How to Ask</a></li>
+    <li><a href="#scenarios">7 Scenarios</a></li>
+    <li><a href="#business">Business View</a></li>
+    <li><a href="#cheatsheet">Cheat Sheet</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- START HERE -->
+<section id="start">
+  <h2><span class="num">1</span> Start Here — You Don't Need to Know Ruby</h2>
+
+  <p>Parsnipp is a web application with ~95 files. You do <strong>not</strong> need to learn Ruby to contribute ideas, request features, or have productive conversations with engineers. You need to understand <em>where things live</em> and <em>what breaks when you touch them</em>.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>Your job (product / business)</h4>
+      <p>Define <strong>what</strong> users need and <strong>why</strong>. Describe outcomes, not code.</p>
+    </div>
+    <div class="card">
+      <h4>Engineer's job</h4>
+      <p>Decide <strong>how</strong> to build it — which files to change, tradeoffs, timeline.</p>
+    </div>
+    <div class="card">
+      <h4>Shared job</h4>
+      <p>Agree on scope, cost, risk, and what "done" looks like before anyone writes code.</p>
+    </div>
+  </div>
+
+  <h3>The 5 Layers (Memorize This)</h3>
+  <div class="diagram-wrap">
+    <pre class="mermaid">
+flowchart TB
+    User(["User clicks button"]) --> View["VIEWS\nWhat user sees\nHTML pages"]
+    View --> Controller["CONTROLLERS\nTraffic cops\nReceive clicks, decide what to do"]
+    Controller --> Model["MODELS\nDatabase records\nBrand, Persona, Topic..."]
+    Controller --> Service["SERVICES\nBusiness logic\nCrawl, Score, LLM calls"]
+    Controller --> Job["JOBS\nSlow work in background\nCrawlJob, RunSimulationJob"]
+    Job --> Service
+    Service --> Model
+    Model --> DB[("DATABASE\nPostgreSQL")]
+    Job --> Redis[("REDIS\nQueue + live updates")]
+      </pre>
+  </div>
+
+  <table>
+    <thead><tr><th>Layer</th><th>Folder</th><th>Plain English</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Views</strong></td><td><code class="ic">app/views/</code></td><td>What the user sees on screen</td><td>Dashboard, forms, result cards</td></tr>
+      <tr><td><strong>Controllers</strong></td><td><code class="ic">app/controllers/</code></td><td>Receive user actions, orchestrate response</td><td>"User submitted brand form → save it → start crawl"</td></tr>
+      <tr><td><strong>Models</strong></td><td><code class="ic">app/models/</code></td><td>Data shapes stored in database</td><td>Brand has name, url, geo_score</td></tr>
+      <tr><td><strong>Services</strong></td><td><code class="ic">app/services/</code></td><td>Complex logic, external API calls</td><td>Crawl website, call Groq AI, calculate score</td></tr>
+      <tr><td><strong>Jobs</strong></td><td><code class="ic">app/jobs/</code></td><td>Slow tasks run in background</td><td>Run 12 AI conversations without freezing the page</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- RESTAURANT ANALOGY -->
+<section id="analogy">
+  <h2><span class="num">2</span> The Restaurant Analogy</h2>
+  <p>If Parsnipp were a restaurant:</p>
+
+  <table>
+    <thead><tr><th>Real World</th><th>Parsnipp Part</th><th>What It Does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Dining room &amp; menu</strong></td><td>Views (<code class="ic">app/views/</code>)</td><td>What customers see and interact with</td></tr>
+      <tr><td><strong>Waiter</strong></td><td>Controllers</td><td>Takes your order, brings food, handles requests</td></tr>
+      <tr><td><strong>Recipe book</strong></td><td>Services</td><td>How to actually make each dish (crawl site, score brand)</td></tr>
+      <tr><td><strong>Pantry inventory log</strong></td><td>Models + Database</td><td>Records of what you have stored</td></tr>
+      <tr><td><strong>Kitchen ticket rail</strong></td><td>Redis + Sidekiq</td><td>Orders waiting to be cooked; kitchen works through them</td></tr>
+      <tr><td><strong>Kitchen staff</strong></td><td>Sidekiq worker</td><td>Actually cooks the food (runs slow jobs)</td></tr>
+      <tr><td><strong>Intercom to dining room</strong></td><td>Turbo Streams / Action Cable</td><td>"Your order is ready!" — live updates without refreshing</td></tr>
+      <tr><td><strong>Building address &amp; hours</strong></td><td>Config (<code class="ic">config/</code>)</td><td>Where things connect, what port, which database</td></tr>
+      <tr><td><strong>Supplier contracts</strong></td><td><code class="ic">.env</code> / Groq API</td><td>External services the app depends on</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box amber">
+    <strong>Key insight:</strong> When a user clicks "Run Simulation," the waiter (controller) doesn't cook the meal. They write a ticket (job → Redis), the kitchen (Sidekiq) cooks it, and the intercom (Turbo Stream) tells the dining room when each dish is ready — while the customer keeps browsing the menu.
+  </div>
+</section>
+
+<!-- FILE MAP -->
+<section id="map">
+  <h2><span class="num">3</span> Project File Map</h2>
+
+  <div class="folder-tree">Parsnipp/
+├── <span class="hl">app/</span>                          <span class="desc">← THE APP ITSELF (most important)</span>
+│   ├── controllers/              <span class="desc">← Handles user clicks &amp; form submissions</span>
+│   ├── models/                   <span class="desc">← Database records (Brand, Persona, etc.)</span>
+│   ├── services/                 <span class="desc">← Business logic (crawl, AI, scoring)</span>
+│   ├── jobs/                     <span class="desc">← Background tasks (Sidekiq runs these)</span>
+│   ├── views/                    <span class="desc">← HTML pages the user sees</span>
+│   ├── assets/stylesheets/       <span class="desc">← CSS styling (SAFE to edit)</span>
+│   ├── javascript/               <span class="desc">← Minimal JS (Turbo/Stimulus)</span>
+│   └── channels/                 <span class="desc">← WebSocket plumbing for live updates</span>
+├── <span class="hl">config/</span>                        <span class="desc">← Wiring &amp; settings</span>
+│   ├── routes.rb                 <span class="desc">← URL map: which URL → which page</span>
+│   ├── database.yml              <span class="desc">← PostgreSQL connection</span>
+│   ├── sidekiq.yml               <span class="desc">← Background job settings</span>
+│   ├── cable.yml                 <span class="desc">← Live update settings (Redis)</span>
+│   └── initializers/             <span class="desc">← Startup config (Sidekiq, env vars)</span>
+├── <span class="hl">db/</span>                            <span class="desc">← Database structure</span>
+│   ├── schema.rb                 <span class="desc">← Current table shapes (auto-generated)</span>
+│   ├── seeds.rb                  <span class="desc">← Demo data on first setup</span>
+│   └── migrate/                  <span class="desc">← History of database changes</span>
+├── <span class="hl">Gemfile</span>                        <span class="desc">← List of Ruby libraries the app uses</span>
+├── <span class="hl">docker-compose.yml</span>             <span class="desc">← Starts web, db, redis, sidekiq containers</span>
+├── <span class="hl">Dockerfile</span>                     <span class="desc">← How to build the app container</span>
+├── <span class="hl">.env</span>                           <span class="desc">← Secret keys (GROQ_API_KEY) — never commit</span>
+└── README.md                     <span class="desc">← How to run the app</span></div>
+
+  <h3>Safety Ratings — Can YOU Edit This?</h3>
+  <table>
+    <thead><tr><th>Rating</th><th>Meaning</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-safe">SAFE</span></td><td>Visual/copy changes only. Hard to break the app.</td><td><code class="ic">application.css</code>, form labels in views, README</td></tr>
+      <tr><td><span class="pill pill-caution">CAUTION</span></td><td>Logic changes. Test in Docker after editing.</td><td>Scoring word lists, LLM prompt text, <code class="ic">seeds.rb</code></td></tr>
+      <tr><td><span class="pill pill-avoid">AVOID</span></td><td>Needs Ruby/Rails knowledge. Wrong edit = app won't start.</td><td>Controllers, models, jobs, config, Gemfile, migrations</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- EVERY FILE -->
+<section id="every-file">
+  <h2><span class="num">4</span> What Every File Does &amp; What Breaks If You Change It</h2>
+
+  <h3>app/controllers/ — The Waiters</h3>
+  <table>
+    <thead><tr><th>File</th><th>What It Does</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">brands_controller.rb</code></td><td>Creates brands, shows dashboard, triggers CrawlJob</td><td>Brand creation breaks; audit never starts</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">personas_controller.rb</code></td><td>Adds persona profiles to a brand</td><td>Can't add personas; simulations blocked</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">topics_controller.rb</code></td><td>Adds research topics to a brand</td><td>Can't add topics; simulations blocked</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">simulations_controller.rb</code></td><td>Starts simulation job, shows results page</td><td>"Run Simulation" button does nothing</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">recommendations_controller.rb</code></td><td>Lists recommendations, marks as "implemented"</td><td>Can't update recommendation status</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>app/models/ — The Database Records</h3>
+  <table>
+    <thead><tr><th>File</th><th>Stores</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">brand.rb</code></td><td>Brand name, URL, status, GEO score</td><td>Entire app breaks — everything connects to Brand</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">persona.rb</code></td><td>Fake user profile (name, age, interests)</td><td>Simulations fail validation</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">topic.rb</code></td><td>Research query ("best hiking bottles")</td><td>Simulations fail validation</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">brand_audit.rb</code></td><td>Crawled website data (title, meta, headings)</td><td>Audit page shows wrong/empty data</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">simulation_job.rb</code></td><td>One simulation run (status: pending→running→complete)</td><td>Status stuck forever on dashboard</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">simulation_result.rb</code></td><td>One AI conversation + scores per persona×topic</td><td>Results page empty or wrong scores</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">recommendation.rb</code></td><td>GEO improvement suggestion + priority</td><td>Recommendations missing or out of order</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>app/services/ — The Recipe Book</h3>
+  <table>
+    <thead><tr><th>File</th><th>What It Does</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">crawl_service.rb</code></td><td>Fetches brand website, extracts title/meta/headings/schema</td><td>Audits return empty or wrong data</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">llm_interface_service.rb</code></td><td>Calls Groq AI with 3-turn conversation prompts</td><td>Simulations fail or AI gives nonsense answers</td><td><span class="pill pill-caution">CAUTION</span> (prompt text OK; API code not)</td></tr>
+      <tr><td><code class="ic">scoring_service.rb</code></td><td>Counts brand mentions, detects sentiment, calculates 0–100 score</td><td>GEO scores become meaningless</td><td><span class="pill pill-caution">CAUTION</span> (word lists are readable)</td></tr>
+      <tr><td><code class="ic">recommendation_service.rb</code></td><td>Rule engine: "if no schema markup → recommend adding JSON-LD"</td><td>Wrong or missing recommendations</td><td><span class="pill pill-caution">CAUTION</span> (rules are plain English if/else)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>app/jobs/ — The Kitchen Tickets</h3>
+  <table>
+    <thead><tr><th>File</th><th>What It Does</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">crawl_job.rb</code></td><td>Runs crawl → saves audit → generates recommendations → pushes live UI update</td><td>Audit stuck on "crawling..." forever</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">run_simulation_job.rb</code></td><td>Loops all persona×topic → AI call → score → live result card</td><td>Simulation hangs; no live results appear</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="box red">
+    <strong>Critical coupling:</strong> Jobs broadcast live updates to HTML element IDs like <code class="ic">audit_status</code>, <code class="ic">simulation_results</code>, <code class="ic">geo_score</code>. These IDs must exactly match the view files. Change one without the other → live updates silently stop working (hardest bug to notice).
+  </div>
+
+  <h3>app/views/ — What Users See</h3>
+  <table>
+    <thead><tr><th>File</th><th>What User Sees</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">brands/new.html.erb</code></td><td>"Create a brand" form</td><td>Form looks wrong (usually fine)</td><td><span class="pill pill-safe">SAFE</span></td></tr>
+      <tr><td><code class="ic">brands/show.html.erb</code></td><td>Main dashboard — audit, simulation, personas, topics</td><td>Live updates break if you change turbo_frame IDs</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">brands/_audit_status.html.erb</code></td><td>Audit status panel (updates live)</td><td>Audit panel wrong</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">brands/_recommendations.html.erb</code></td><td>Recommendation list with action buttons</td><td>Buttons stop working if form structure changes</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">simulations/show.html.erb</code></td><td>Live simulation results page</td><td>Results don't stream in real-time</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">simulations/_result.html.erb</code></td><td>Single result card (conversation + score)</td><td>Result display broken</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">personas/new.html.erb</code></td><td>Add persona form</td><td>Labels/layout only — usually safe</td><td><span class="pill pill-safe">SAFE</span></td></tr>
+      <tr><td><code class="ic">topics/new.html.erb</code></td><td>Add topic form</td><td>Labels/layout only — usually safe</td><td><span class="pill pill-safe">SAFE</span></td></tr>
+      <tr><td><code class="ic">layouts/application.html.erb</code></td><td>Page shell — header, CSS, JS loading</td><td>Entire site breaks if you remove script tags</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">assets/stylesheets/application.css</code></td><td>All visual styling — colors, layout, fonts</td><td>Looks ugly (app still works)</td><td><span class="pill pill-safe">SAFE</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>config/ — Wiring &amp; Settings</h3>
+  <table>
+    <thead><tr><th>File</th><th>What It Does</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">routes.rb</code></td><td>Maps URLs to pages (e.g. GET /brands/1 → dashboard)</td><td>404 errors everywhere</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">application.rb</code></td><td>Sets Sidekiq as job adapter</td><td>Background jobs stop working entirely</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">sidekiq.yml</code></td><td>How many jobs run at once (concurrency: 5)</td><td>Jobs too slow or overwhelm API</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">cable.yml</code></td><td>Connects live updates to Redis</td><td>Live UI updates stop completely</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">initializers/sidekiq.rb</code></td><td>Redis URL for Sidekiq</td><td>Jobs can't connect to Redis</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">database.yml</code></td><td>PostgreSQL connection settings</td><td>App can't read/write any data</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>db/ — Database</h3>
+  <table>
+    <thead><tr><th>File</th><th>What It Does</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">schema.rb</code></td><td>Current database table structure (auto-generated)</td><td>Database corruption — never edit manually</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">seeds.rb</code></td><td>Creates demo brand on first setup</td><td>Demo data wrong (app still works)</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">migrate/*.rb</code></td><td>History of database changes (already applied)</td><td>Database out of sync — never edit old ones</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Root &amp; Docker</h3>
+  <table>
+    <thead><tr><th>File</th><th>What It Does</th><th>If You Change It Wrong</th><th>Touch?</th></tr></thead>
+    <tbody>
+      <tr><td><code class="ic">Gemfile</code></td><td>Lists all Ruby libraries</td><td>App won't boot</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">docker-compose.yml</code></td><td>Starts 4 containers: web, db, redis, sidekiq</td><td>App can't connect to database or Redis</td><td><span class="pill pill-caution">CAUTION</span></td></tr>
+      <tr><td><code class="ic">Dockerfile</code></td><td>Build instructions for app container</td><td>Build fails</td><td><span class="pill pill-avoid">AVOID</span></td></tr>
+      <tr><td><code class="ic">.env</code></td><td>Secret API keys (GROQ_API_KEY)</td><td>Simulations fail; leaked key = security breach</td><td><span class="pill pill-caution">CAUTION</span> (values only)</td></tr>
+      <tr><td><code class="ic">README.md</code></td><td>Setup instructions</td><td>Nothing breaks in the app</td><td><span class="pill pill-safe">SAFE</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- REDIS SIDEKIQ -->
+<section id="redis-sidekiq">
+  <h2><span class="num">5</span> How Redis &amp; Sidekiq Work (Plain English)</h2>
+
+  <h3>The Problem They Solve</h3>
+  <p>Calling Groq AI for 12 persona×topic combinations takes <strong>2–5 minutes</strong>. If the web server did this directly, the user would stare at a frozen loading spinner. Sidekiq + Redis fix this by moving slow work to a background kitchen.</p>
+
+  <div class="diagram-wrap">
+    <pre class="mermaid">
+sequenceDiagram
+    actor User
+    participant Web as Rails Web
+    participant Redis as Redis
+    participant SK as Sidekiq
+    participant Groq as Groq API
+
+    User->>Web: Click "Run Simulation"
+    Web->>Web: Save job to database — status pending
+    Web->>Redis: Drop ticket in queue
+    Web-->>User: Page loads instantly
+
+    loop Sidekiq picks up tickets
+        Redis->>SK: Here is the next job
+        SK->>Groq: Call AI — takes 2-10 seconds
+        Groq-->>SK: AI response
+        SK->>Web: Live update via Redis pub/sub
+        Web->>User: New result card appears
+    end
+
+    SK->>Web: Final score update
+    Web->>User: GEO score widget updates
+      </pre>
+  </div>
+
+  <h3>Redis Has Two Jobs</h3>
+  <table>
+    <thead><tr><th>Job</th><th>Analogy</th><th>What Happens</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Job queue</strong></td><td>Kitchen ticket rail</td><td>Web writes "crawl brand #5" ticket → Sidekiq picks it up when ready</td></tr>
+      <tr><td><strong>Pub/sub messenger</strong></td><td>Intercom to dining room</td><td>Sidekiq says "result #3 done!" → Web pushes update to browser instantly</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What to Tell the Senior Engineer About Redis/Sidekiq</h3>
+  <div class="card">
+    <p>You don't need to configure Redis yourself. But when requesting features, know:</p>
+    <ul>
+      <li><strong>Anything slow</strong> (API calls, crawling, file processing) → probably needs a Sidekiq job</li>
+      <li><strong>Anything that should update live</strong> → needs Turbo Stream broadcast from that job</li>
+      <li><strong>More concurrent work</strong> → may need higher Sidekiq concurrency or rate limiting (Redis)</li>
+      <li><strong>If Sidekiq container is down</strong> → jobs pile up in Redis but never run (audit/simulation stuck)</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <strong>Debugging tip:</strong> If live updates stop working, ask the engineer: "Is Sidekiq running? Is Redis healthy? Do the turbo_frame IDs in the view match the broadcast targets in the job?" — these three cause 90% of "it works but doesn't update live" bugs.
+  </div>
+</section>
+
+<!-- ADD FEATURE -->
+<section id="add-feature">
+  <h2><span class="num">6</span> Adding a New Feature — What to Consider</h2>
+
+  <h3>The Feature Checklist (Business + Technical)</h3>
+  <p>Before asking an engineer to build anything, walk through this checklist. Bring answers to the conversation — it shows you've thought it through.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>Business Questions</h4>
+      <ul class="checklist">
+        <li>Who is the user? (brand manager, agency, internal?)</li>
+        <li>What problem does this solve?</li>
+        <li>What does success look like? (metric or outcome)</li>
+        <li>Is this MVP or nice-to-have?</li>
+        <li>Does it make money or retain users?</li>
+        <li>What's the deadline and why?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Technical Questions (ask the engineer)</h4>
+      <ul class="checklist">
+        <li>Which files/layers need to change?</li>
+        <li>Does it need new database columns/tables?</li>
+        <li>Is it slow? → Sidekiq job needed?</li>
+        <li>Should UI update live? → Turbo Stream?</li>
+        <li>External API? → cost per call?</li>
+        <li>What's the simplest version (MVP)?</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Feature Impact Map — Which Files Get Touched?</h3>
+  <table>
+    <thead><tr><th>Feature Type</th><th>Files Usually Changed</th><th>Complexity</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Change button text / colors</td><td>View + CSS only</td><td>Low (hours)</td><td>Rename "Run Simulation" to "Test AI Visibility"</td></tr>
+      <tr><td>Add a new form field</td><td>View + Controller + Model + Migration</td><td>Medium (1–2 days)</td><td>Add "industry" field to Brand</td></tr>
+      <tr><td>Change AI prompt behavior</td><td>Service only</td><td>Low–Medium</td><td>Make AI ask about competitors too</td></tr>
+      <tr><td>Add new scoring rule</td><td>Service only</td><td>Low</td><td>Penalize if brand not in first paragraph</td></tr>
+      <tr><td>New page / dashboard section</td><td>Route + Controller + View</td><td>Medium (2–3 days)</td><td>Competitor comparison page</td></tr>
+      <tr><td>New background process</td><td>Job + Service + View (live update)</td><td>Medium–High (3–5 days)</td><td>Weekly re-crawl scheduler</td></tr>
+      <tr><td>Second AI provider (OpenAI)</td><td>Service + Job + Model + Config + .env</td><td>High (1–2 weeks)</td><td>Multi-model simulation</td></tr>
+      <tr><td>User login / accounts</td><td>Many files + new gem (Devise)</td><td>High (1–2 weeks)</td><td>Agency manages multiple brands</td></tr>
+      <tr><td>Export PDF report</td><td>Service + Job + View + new gem</td><td>Medium–High</td><td>Client-ready GEO audit PDF</td></tr>
+      <tr><td>Public REST API</td><td>New controllers + routes + auth</td><td>High (2+ weeks)</td><td>External tools integrate with Parsnipp</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Example: "Add Email Alerts When Simulation Completes"</h3>
+  <div class="diagram-wrap">
+    <pre class="mermaid">
+flowchart LR
+    A["YOU define:\nEmail when simulation done\nwith GEO score summary"] --> B["ENGINEER decides:"]
+    B --> C["run_simulation_job.rb\nAdd email at end"]
+    B --> D["New mailer file\nSimulationMailer"]
+    B --> E["Email template\nviews/mailer/"]
+    B --> F["Need user email field\nMigration + model change"]
+    B --> G["Action Mailer config\nproduction.rb"]
+      </pre>
+  </div>
+</section>
+
+<!-- HOW TO ASK -->
+<section id="ask">
+  <h2><span class="num">7</span> How to Ask for a Feature (Templates)</h2>
+
+  <div class="box green">
+    <strong>Golden rule:</strong> Describe the <em>user outcome</em>, not the implementation. Say "users should get an email when done" — not "add Action Mailer to run_simulation_job.rb."
+  </div>
+
+  <h3>Good Feature Request Template</h3>
+  <pre>FEATURE REQUEST: [Short name]
+
+USER: [Who needs this?]
+PROBLEM: [What's painful today?]
+DESIRED OUTCOME: [What should happen after we build this?]
+SUCCESS METRIC: [How do we know it worked?]
+PRIORITY: [Must-have / Should-have / Nice-to-have]
+DEADLINE: [If any — and why]
+CONSTRAINTS: [Budget, API costs, no new vendors, etc.]
+
+EXAMPLE:
+"As a brand manager, after I click Run Simulation I have to
+keep the tab open for 3 minutes. I want to get an email with
+the final GEO score so I can close the tab and check later."
+
+QUESTIONS FOR ENGINEER:
+- How long would MVP take?
+- What's the simplest version?
+- Any tradeoffs I should know about?</pre>
+
+  <h3>Questions That Make Engineers Respect You</h3>
+  <table>
+    <thead><tr><th>Instead of...</th><th>Ask...</th><th>Why it's better</th></tr></thead>
+    <tbody>
+      <tr><td>"Can we add OpenAI?"</td><td>"What's the cost and complexity of supporting a second AI provider? What's the MVP?"</td><td>Shows you care about tradeoffs, not just features</td></tr>
+      <tr><td>"This should be easy, right?"</td><td>"What's the smallest version we could ship in a week?"</td><td>Acknowledges you don't know complexity</td></tr>
+      <tr><td>"Just make it work like ChatGPT"</td><td>"Users need to see conversation history per persona. Is that stored already?"</td><td>Specific, grounded in current app</td></tr>
+      <tr><td>"We need microservices"</td><td>"At what scale would we need to split the app? Are we there?"</td><td>Questions the assumption with data</td></tr>
+      <tr><td>"Can you do it by Friday?"</td><td>"What's realistic for MVP by Friday vs full version in two weeks?"</td><td>Forces scope negotiation</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How to Understand the Engineer's Answer</h3>
+  <table>
+    <thead><tr><th>Engineer says...</th><th>They mean...</th><th>Your response</th></tr></thead>
+    <tbody>
+      <tr><td>"We need a migration"</td><td>Database structure must change — new column or table</td><td>"Is that reversible? Any data risk?"</td></tr>
+      <tr><td>"That should be a background job"</td><td>Too slow for instant response — Sidekiq will handle it</td><td>"Will the user see live progress or wait?"</td></tr>
+      <tr><td>"Turbo Stream broadcast"</td><td>Live UI update without page refresh</td><td>"So the user sees results appear one by one?"</td></tr>
+      <tr><td>"That's a breaking change"</td><td>Existing data or behavior may stop working</td><td>"Can we migrate existing brands safely?"</td></tr>
+      <tr><td>"Let's scope down the MVP"</td><td>Full feature is too big — propose smaller first version</td><td>"What's cut from MVP vs phase 2?"</td></tr>
+      <tr><td>"We'd need a new gem"</td><td>New third-party library dependency</td><td>"Any licensing, security, or maintenance concerns?"</td></tr>
+      <tr><td>"Rate limiting"</td><td>API provider limits how many calls per minute</td><td>"What's our cost if we 10× simulations?"</td></tr>
+      <tr><td>"Tech debt"</td><td>Shortcut now = harder to change later</td><td>"What's the cost of doing it properly vs quick?"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SCENARIOS -->
+<section id="scenarios">
+  <h2><span class="num">8</span> 7 Real Scenarios — Navigating with a Senior Engineer</h2>
+
+  <!-- Scenario 1 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 1: "We need to support GPT-4 in addition to Groq"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">Our clients ask if their brand shows up in ChatGPT, not just Llama. Can we add OpenAI to simulations?</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">We can, but it's not a config toggle. We'd need a new adapter service, store which provider per result, and either run models sequentially or fan-out in parallel. Parallel means 4× API cost per simulation.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">What's the MVP? Could we start with Groq + OpenAI only, run them one after another, and show two scores side by side? What does that cost per simulation?</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">Sequential MVP: about 3–5 days. Files: new OpenaiAdapter service, update RunSimulationJob loop, add llm_provider to results display, new OPENAI_API_KEY in .env. Cost: ~$0.02 per persona×topic for GPT-4o mini.</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Accept the tradeoff conversation. Ask for MVP scope and cost. Don't insist on "all models at once" without understanding 4× cost and 1–2 week timeline for parallel fan-out.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 2 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 2: "Simulations are too slow — users complain"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">Users with 5 personas and 4 topics wait 4 minutes. Can we make it faster?</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">Each persona×topic makes 2 Groq API calls. 20 combinations = 40 API calls sequential. Options: (1) increase Sidekiq concurrency, (2) parallelize with Sidekiq batches, (3) reduce turns from 3 to 2. Option 2 is best but needs rate limit handling.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">What's concurrency today? If we double it, what's the Groq rate limit risk? And does the live UI still update one card at a time either way?</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Speed often trades off with API cost and complexity. The live UI already helps perceived speed — users see progress. Ask about perceived vs actual wait time.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 3 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 3: "Can I just change the scoring words myself?"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">I want to add "highly recommend" and "top pick" as positive citation keywords. Can I edit that file?</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">Yes — <code class="ic">scoring_service.rb</code> has a CITATION_KEYWORDS array. That's CAUTION territory: readable, but test after changing. Run a simulation in Docker and verify scores change as expected.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">I'll add the words and run the demo brand simulation. Can you show me what score we'd expect if the AI says "highly recommend EcoBottle"?</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Some files ARE approachable. Services with plain English rules are good entry points. Always test after editing.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 4 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 4: "We should rewrite this in Python for the AI stuff"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">Python has better AI libraries. Should we rewrite Parsnipp in Python?</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">Full rewrite: 6–10 weeks, zero new features during that time, high regression risk. Alternative: keep Rails for UI and jobs, add a Python FastAPI microservice only for ML scoring when we outgrow keyword matching. Best of both worlds.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">What would trigger the Python sidecar? When scoring goes beyond keywords? What's the business case — are clients asking for ML-based sentiment or is keyword scoring good enough for now?</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Rewrites are almost never worth it early. Ask "what problem does rewrite solve?" Hybrid approaches (Rails + Python sidecar) are the pragmatic middle ground.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 5 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 5: "Live updates stopped working after a deploy"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">After yesterday's deploy, the audit status stays on "crawling" until I refresh the page. Simulations same issue.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">Classic Turbo Stream mismatch. Someone probably renamed an HTML id in the view but not the broadcast target in the job. Or Sidekiq container didn't restart. Or Redis is down.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">What changed in the deploy? Can we check Sidekiq logs and Redis health first? I noticed the data DOES save — it's just the live update that broke.</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Knowing that "data saves but UI doesn't update live" narrows the bug to Redis/Action Cable/Turbo — not the core logic. Specific bug reports save hours.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 6 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 6: "We need user accounts — agencies managing multiple brands"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">Agencies want to log in and manage 20 client brands. Each client should only see their own data.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">That's authentication + authorization. Devise gem for login, add User model, associate brands to users, scope all queries. MVP: email/password login, 1 user owns many brands. Full agency model with teams/roles: 3–4 weeks.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">MVP sounds right. For launch: one login, my brands only. Phase 2: invite team members, read-only vs admin roles. What's the security review needed before we store client data?</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Auth features grow fast in scope. Always split MVP (login + basic isolation) from enterprise features (teams, SSO, audit logs).</div>
+    </div>
+  </div>
+
+  <!-- Scenario 7 -->
+  <div class="scenario">
+    <div class="scenario-header">Scenario 7: "Can we ship PDF reports by next week for a client demo?"</div>
+    <div class="scenario-body">
+      <div class="dialogue">
+        <div class="who you">You</div>
+        <div class="block">Big prospect wants a PDF GEO audit report in our meeting next Thursday. Can we build that?</div>
+      </div>
+      <div class="dialogue">
+        <div class="who senior">Senior Engineer</div>
+        <div class="block">Full PDF with charts: 2 weeks. Hack for demo: export current dashboard as printable HTML page (1 day) or generate simple PDF with Prawn gem showing scores + recommendations (3–4 days). No charts in MVP.</div>
+      </div>
+      <div class="dialogue">
+        <div class="who you">You (good response)</div>
+        <div class="block">Printable HTML works for the demo if I can screenshot it. For the real product, let's plan Prawn PDF in sprint 2. Can the demo page include GEO score, top 3 recommendations, and one simulation result?</div>
+      </div>
+      <div class="lesson"><strong>Lesson:</strong> Demos ≠ product. Negotiate "demo hack" vs "production feature." Engineers respect when you accept phased delivery.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BUSINESS VIEW -->
+<section id="business">
+  <h2><span class="num">9</span> Business Point of View</h2>
+
+  <h3>What Parsnipp Sells (Value Chain)</h3>
+  <div class="diagram-wrap">
+    <pre class="mermaid">
+flowchart LR
+    Input["Brand enters\nname + URL"] --> Audit["Site Audit\nSEO/GEO signals"]
+    Audit --> Setup["Define Personas\n+ Topics"]
+    Setup --> Sim["AI Simulations\nGroq conversations"]
+    Sim --> Score["GEO Score\n0-100 visibility"]
+    Score --> Rec["Recommendations\nActionable fixes"]
+    Rec --> Value["Client improves\nAI search presence"]
+
+    Score --> Report["Future: PDF/API\nReports for agencies"]
+      </pre>
+  </div>
+
+  <h3>Business Impact of Technical Decisions</h3>
+  <table>
+    <thead><tr><th>Technical Decision</th><th>Business Impact</th><th>Who Cares</th></tr></thead>
+    <tbody>
+      <tr><td>Add second AI provider</td><td>Sell "cross-engine visibility" — premium differentiator</td><td>Sales, enterprise clients</td></tr>
+      <tr><td>Faster simulations</td><td>Better demo experience, higher conversion</td><td>Sales, product</td></tr>
+      <tr><td>User accounts / multi-brand</td><td>Unlock agency market (1 login, 20 clients)</td><td>Revenue, sales</td></tr>
+      <tr><td>PDF reports</td><td>Client deliverable — justifies subscription price</td><td>Agencies, retention</td></tr>
+      <tr><td>Public API</td><td>Integration partnerships, developer ecosystem</td><td>Enterprise, platform strategy</td></tr>
+      <tr><td>ML-based scoring</td><td>More accurate scores = more trust = less churn</td><td>Product, retention</td></tr>
+      <tr><td>Monolith stays monolith</td><td>Faster feature shipping, lower infra cost</td><td>CEO, runway</td></tr>
+      <tr><td>Rewrite in Python/TS</td><td>Weeks of zero features, high risk</td><td>Nobody (until scale demands it)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Cost Drivers You Should Know</h3>
+  <table>
+    <thead><tr><th>Cost</th><th>What Drives It</th><th>Rough Scale</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Groq API</strong></td><td>personas × topics × 2 API calls per simulation</td><td>Free tier generous; watch at 1000s/day</td></tr>
+      <tr><td><strong>OpenAI API</strong> (if added)</td><td>Same formula, higher per-token cost</td><td>~$0.01–0.05 per persona×topic</td></tr>
+      <tr><td><strong>Infrastructure</strong></td><td>Docker on one server today</td><td>~$20–50/month small scale</td></tr>
+      <tr><td><strong>Engineer time</strong></td><td>Biggest cost — scope directly affects runway</td><td>MVP feature: 1–5 days; major: 1–3 weeks</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Prioritization Framework (Use in Meetings)</h3>
+  <table>
+    <thead><tr><th>Priority</th><th>Criteria</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><strong>P0 — Now</strong></td><td>Blocks revenue or demo; app broken</td><td>Simulations fail, live updates broken, API key expired</td></tr>
+      <tr><td><strong>P1 — This sprint</strong></td><td>Directly closes deals or retains paying users</td><td>PDF report, second AI provider, user login</td></tr>
+      <tr><td><strong>P2 — Next sprint</strong></td><td>Improves product but not blocking sales</td><td>Better scoring, competitor comparison, email alerts</td></tr>
+      <tr><td><strong>P3 — Backlog</strong></td><td>Nice to have, no current customer asking</td><td>Dark mode toggle, export CSV, Slack integration</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box purple">
+    <strong>How to win the prioritization conversation:</strong> Frame every feature as "This helps us [close deals / retain users / reduce cost] by [specific outcome]." Bring customer quotes or demo feedback. Engineers prioritize better when they understand the business why.
+  </div>
+</section>
+
+<!-- CHEAT SHEET -->
+<section id="cheatsheet">
+  <h2><span class="num">10</span> Cheat Sheet — Print This</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>When something breaks...</h4>
+      <ul>
+        <li>Page won't load → web container / Rails error</li>
+        <li>Form submits but nothing happens → controller or job not enqueued</li>
+        <li>Stuck on "crawling..." → Sidekiq not running or Redis down</li>
+        <li>Data saves but UI doesn't update → Turbo Stream ID mismatch</li>
+        <li>Simulation errors → GROQ_API_KEY in .env</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Safe for you to edit</h4>
+      <ul>
+        <li><code class="ic">application.css</code> — all styling</li>
+        <li>Form labels and help text in views</li>
+        <li><code class="ic">README.md</code> — docs</li>
+        <li>Prompt text in <code class="ic">llm_interface_service.rb</code> (with testing)</li>
+        <li>Keyword lists in <code class="ic">scoring_service.rb</code> (with testing)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Never edit without engineer</h4>
+      <ul>
+        <li>Controllers, models, jobs</li>
+        <li><code class="ic">config/</code> files</li>
+        <li><code class="ic">Gemfile</code>, migrations, schema.rb</li>
+        <li>Docker files</li>
+        <li>Turbo frame IDs in views</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Feature request must-haves</h4>
+      <ul>
+        <li>Who is the user?</li>
+        <li>What's the problem today?</li>
+        <li>What does done look like?</li>
+        <li>Priority + deadline + why</li>
+        <li>"What's the MVP?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>One-Page Architecture Reminder</h3>
+  <div class="diagram-wrap">
+    <pre class="mermaid">
+flowchart TB
+    User(["User"]) --> Views["VIEWS\npages &amp; forms"]
+    Views --> Controllers["CONTROLLERS\nhandle clicks"]
+    Controllers --> Models["MODELS\nsave to DB"]
+    Controllers --> Jobs["JOBS\nenqueue slow work"]
+    Jobs --> Redis[("REDIS\nqueue + live msgs")]
+    Redis --> Sidekiq["SIDEKIQ\nruns jobs"]
+    Sidekiq --> Services["SERVICES\ncrawl, AI, score"]
+    Services --> Models
+    Models --> PG[("POSTGRESQL")]
+    Sidekiq --> Redis
+    Redis --> Views
+      </pre>
+  </div>
+
+  <h3>Glossary for Non-Developers</h3>
+  <table>
+    <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+    <tbody>
+      <tr><td>Rails</td><td>The web framework — structure for the whole app</td></tr>
+      <tr><td>Ruby</td><td>The programming language Rails is written in</td></tr>
+      <tr><td>Gem</td><td>A plugin/library (like an app from an app store)</td></tr>
+      <tr><td>Migration</td><td>A controlled change to the database structure</td></tr>
+      <tr><td>Sidekiq</td><td>Background worker — runs slow tasks without freezing the page</td></tr>
+      <tr><td>Redis</td><td>Fast in-memory messenger — holds job queue + live update messages</td></tr>
+      <tr><td>Turbo Stream</td><td>Live UI update pushed to browser without refresh</td></tr>
+      <tr><td>Monolith</td><td>Everything in one app — simpler until you outgrow it</td></tr>
+      <tr><td>MVP</td><td>Smallest version that delivers value — ship this first</td></tr>
+      <tr><td>Tech debt</td><td>Shortcut taken now that costs more time later</td></tr>
+      <tr><td>ERB</td><td>HTML template file with embedded dynamic content</td></tr>
+      <tr><td>API</td><td>How our app talks to external services (Groq, OpenAI)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  Parsnipp Playbook — For product people working with engineers &nbsp;|&nbsp; June 2025<br>
+  Companion docs: <code style="color:#8b9cb3">tech-diagram.html</code> · <code style="color:#8b9cb3">tradeoff-learning.html</code>
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true, theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1a2332', primaryTextColor: '#e7ecf3', primaryBorderColor: '#2d3a4f',
+      lineColor: '#10b981', secondaryColor: '#243044', tertiaryColor: '#0f1419',
+      actorBkg: '#1a2332', actorBorder: '#10b981', actorTextColor: '#e7ecf3',
+      fontFamily: '"Segoe UI", system-ui, sans-serif'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true },
+    sequence: { mirrorActors: false, messageMargin: 40 }
+  });
+</script>
+</body>
+</html>

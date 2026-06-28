@@ -1,0 +1,118 @@
+<%= turbo_stream_from "brand_#{@brand.id}_audit" %>
+<%= turbo_stream_from "brand_#{@brand.id}_score" %>
+<%= turbo_stream_from "brand_#{@brand.id}_simulation" %>
+<%= turbo_stream_from "brand_#{@brand.id}_urls" %>
+
+<div class="dashboard">
+  <div class="dashboard-header">
+    <div>
+      <h2><%= @brand.name %></h2>
+      <% primary = @brand.primary_url %>
+      <p class="url">
+        <% if primary %>
+          <%= link_to primary.address, primary.address, target: "_blank", rel: "noopener" %>
+        <% else %>
+          <%= link_to @brand.url, @brand.url, target: "_blank", rel: "noopener" %>
+        <% end %>
+      </p>
+    </div>
+    <%= turbo_frame_tag "geo_score" do %>
+      <%= render "brands/geo_score", brand: @brand, geo_score: @brand.geo_score %>
+    <% end %>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="card">
+      <%= turbo_frame_tag "audit_status" do %>
+        <%= render "brands/audit_status", brand: @brand %>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <%= turbo_frame_tag "simulation_status" do %>
+        <%= render "brands/simulation_status", brand: @brand, simulation_job: @simulation_job %>
+      <% end %>
+
+      <% if @brand.personas.any? && @brand.topics.any? %>
+        <%= button_to "Run Simulation",
+              brand_simulations_path(@brand),
+              method: :post,
+              class: "btn btn-primary",
+              data: { turbo: false } %>
+      <% else %>
+        <p class="hint">Add at least one persona and one topic to run a simulation.</p>
+      <% end %>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <h3>URLs</h3>
+    </div>
+    <%= turbo_frame_tag "url_form" do %>
+      <%= render "brand_urls/form", brand: @brand, brand_url: @brand_url %>
+    <% end %>
+    <%= turbo_frame_tag "url_list" do %>
+      <%= render "brand_urls/list", brand: @brand %>
+    <% end %>
+  </section>
+
+  <section class="card">
+    <h3>Audit History</h3>
+    <%= turbo_frame_tag "audit_history" do %>
+      <%= render "brand_urls/audit_history", brand: @brand %>
+    <% end %>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="card">
+      <div class="card-header">
+        <h3>Personas</h3>
+        <%= link_to "Add Persona", new_brand_persona_path(@brand), class: "btn btn-small" %>
+      </div>
+      <ul class="list">
+        <% @brand.personas.each do |persona| %>
+          <li>
+            <strong><%= persona.name %></strong>
+            <% if persona.age_range.present? %>
+              <span class="badge"><%= persona.age_range %></span>
+            <% end %>
+            <p><%= persona.description %></p>
+          </li>
+        <% end %>
+        <% if @brand.personas.empty? %>
+          <li class="empty">No personas yet.</li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Topics</h3>
+        <%= link_to "Add Topic", new_brand_topic_path(@brand), class: "btn btn-small" %>
+      </div>
+      <ul class="list">
+        <% @brand.topics.each do |topic| %>
+          <li><strong><%= topic.name %></strong></li>
+        <% end %>
+        <% if @brand.topics.empty? %>
+          <li class="empty">No topics yet.</li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>Recommendations</h3>
+    <%= turbo_frame_tag "recommendations" do %>
+      <%= render "brands/recommendations", brand: @brand, recommendations: @recommendations %>
+    <% end %>
+  </section>
+
+  <% if @simulation_job %>
+    <section class="card">
+      <h3>Latest Simulation</h3>
+      <%= link_to "View Results", brand_simulation_path(@brand, @simulation_job), class: "btn btn-small" %>
+    </section>
+  <% end %>
+</div>

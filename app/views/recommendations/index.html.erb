@@ -1,0 +1,4 @@
+<h2>Recommendations for <%= @brand.name %></h2>
+
+<%= render "brands/recommendations", brand: @brand, recommendations: @recommendations %>
+<%= link_to "Back to Dashboard", @brand, class: "btn" %>

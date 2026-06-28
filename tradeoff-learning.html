@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tradeoff Learning — Ruby, Rails, Monoliths &amp; Stack Comparisons</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent2: #10b981;
+      --accent3: #f59e0b;
+      --accent4: #8b5cf6;
+      --ruby: #cc342d;
+      --python: #3776ab;
+      --typescript: #3178c6;
+      --redis: #dc382d;
+      --sidekiq: #b1003a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2d1b4e 0%, #0f1419 55%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: 2.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    header p { color: var(--muted); max-width: 760px; margin: 0 auto; font-size: 1.05rem; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1.25rem; }
+    .badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.8rem; color: var(--muted); }
+    .badge.ruby { border-color: rgba(204,52,45,0.4); color: #f87171; }
+    .badge.python { border-color: rgba(55,118,171,0.4); color: #60a5fa; }
+    .badge.ts { border-color: rgba(49,120,198,0.4); color: #93c5fd; }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15, 20, 25, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem; overflow-x: auto;
+    }
+
+    nav ul { display: flex; gap: 0.4rem; list-style: none; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.82rem; padding: 0.35rem 0.7rem; border-radius: 6px; white-space: nowrap; }
+    nav a:hover { color: var(--text); background: var(--surface2); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+    section { margin-bottom: 3.5rem; scroll-margin-top: 4rem; }
+
+    section h2 {
+      font-size: 1.5rem; font-weight: 600; margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem; border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    section h2 .num {
+      background: var(--accent4); color: #fff; font-size: 0.75rem;
+      width: 1.6rem; height: 1.6rem; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    section h3 { font-size: 1.08rem; font-weight: 600; margin: 1.75rem 0 0.75rem; color: var(--accent2); }
+    section h4 { font-size: 0.95rem; font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--accent); }
+    section p, section li { color: #c5d0de; margin-bottom: 0.75rem; }
+    ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card-grid .card { margin-bottom: 0; }
+    .card h4 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text); }
+    .card p { font-size: 0.88rem; margin-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.86rem; }
+    th, td { border: 1px solid var(--border); padding: 0.6rem 0.85rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface2); font-weight: 600; }
+    td { background: var(--surface); }
+    tr:hover td { background: var(--surface2); }
+
+    .diagram-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0; overflow-x: auto; }
+    .diagram-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+
+    pre {
+      background: #0d1117; border: 1px solid var(--border); border-radius: 8px;
+      padding: 1rem 1.25rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+      margin: 1rem 0; color: #a5d6ff;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    code, .inline-code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      background: var(--surface2); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.85em;
+    }
+
+    .highlight-box {
+      border-left: 4px solid var(--accent); background: rgba(59,130,246,0.08);
+      padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0;
+    }
+    .highlight-box.ruby { border-color: var(--ruby); background: rgba(204,52,45,0.08); }
+    .highlight-box.python { border-color: var(--python); background: rgba(55,118,171,0.08); }
+    .highlight-box.ts { border-color: var(--typescript); background: rgba(49,120,198,0.08); }
+    .highlight-box.green { border-color: var(--accent2); background: rgba(16,185,129,0.08); }
+    .highlight-box.amber { border-color: var(--accent3); background: rgba(245,158,11,0.08); }
+    .highlight-box.red { border-color: #ef4444; background: rgba(239,68,68,0.08); }
+
+    .pro { color: #34d399; }
+    .con { color: #f87171; }
+    .neutral { color: var(--accent3); }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    @media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr; } }
+
+    .stack-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .stack-col.rails { border-top: 3px solid var(--ruby); }
+    .stack-col.python { border-top: 3px solid var(--python); }
+    .stack-col.ts { border-top: 3px solid var(--typescript); }
+
+    .stack-col h4 { font-size: 1rem; margin-bottom: 0.75rem; }
+
+    .tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; margin: 0.1rem; }
+    .tag-yes { background: rgba(16,185,129,0.2); color: #34d399; }
+    .tag-no { background: rgba(239,68,68,0.2); color: #f87171; }
+    .tag-mid { background: rgba(245,158,11,0.2); color: #fbbf24; }
+
+    .analogy {
+      background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(59,130,246,0.08));
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.25rem 0;
+    }
+
+    .analogy strong { color: #c4b5fd; }
+
+    footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+
+    .lib-map { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.5rem 1rem; align-items: center; font-size: 0.85rem; }
+    .lib-map .arrow { color: var(--muted); text-align: center; }
+    @media (max-width: 640px) { .lib-map { grid-template-columns: 1fr; } .lib-map .arrow { display: none; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Tradeoff Learning Guide</h1>
+  <p>Understanding Ruby on Rails, monolithic architecture, what each component does in Parsnipp, and how the stack compares to TypeScript and Python alternatives</p>
+  <div class="badge-row">
+    <span class="badge ruby">Ruby on Rails</span>
+    <span class="badge python">Python / Django</span>
+    <span class="badge ts">TypeScript / Node.js</span>
+    <span class="badge">Monolithic Architecture</span>
+    <span class="badge">Sidekiq + Redis</span>
+    <span class="badge">Parsnipp-Mini</span>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#ruby-rails">Ruby &amp; Rails</a></li>
+    <li><a href="#monolith">Monolithic Architecture</a></li>
+    <li><a href="#components">What Each Component Does</a></li>
+    <li><a href="#why-ruby">Why Ruby for Parsnipp</a></li>
+    <li><a href="#libraries">Libraries We Use</a></li>
+    <li><a href="#python-libs">Python Libraries?</a></li>
+    <li><a href="#stack-compare">Stack Comparison</a></li>
+    <li><a href="#typescript">TypeScript Stack</a></li>
+    <li><a href="#python-stack">Python Stack</a></li>
+    <li><a href="#decision">Decision Framework</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="ruby-rails">
+    <h2><span class="num">1</span> What Is Ruby? What Is Ruby on Rails?</h2>
+
+    <h3>Ruby — The Programming Language</h3>
+    <p><strong>Ruby</strong> is a dynamic, object-oriented programming language created by Yukihiro "Matz" Matsumoto in 1995. Its design philosophy prioritizes developer happiness and productivity over raw execution speed.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>Readable syntax</h4>
+        <p>Code reads close to plain English. Less boilerplate than Java or C#.</p>
+      </div>
+      <div class="card">
+        <h4>Everything is an object</h4>
+        <p>Even numbers and <code class="inline-code">nil</code> are objects. Consistent OOP model.</p>
+      </div>
+      <div class="card">
+        <h4>Dynamically typed</h4>
+        <p>No compile step for types. Faster to write; relies on tests and conventions for safety.</p>
+      </div>
+      <div class="card">
+        <h4>Gems (packages)</h4>
+        <p>RubyGems ecosystem — install libraries with <code class="inline-code">bundle add gem_name</code>.</p>
+      </div>
+    </div>
+
+    <pre># Ruby example — Parsnipp-style service object
+class ScoringService
+  def self.call(simulation_result:, brand_name:)
+    new(simulation_result, brand_name).call
+  end
+
+  def call
+    { visibility_score: calculate_score, sentiment: detect_sentiment }
+  end
+end</pre>
+
+    <h3>Ruby on Rails — The Web Framework</h3>
+    <p><strong>Ruby on Rails</strong> (often just "Rails") is a full-stack web framework built on Ruby, created by David Heinemeier Hansson in 2004. It is not just a library — it is an entire application structure with strong opinions about how web apps should be built.</p>
+
+    <div class="highlight-box ruby">
+      <strong>Core philosophy — "Convention over Configuration":</strong> Rails makes thousands of small decisions for you so you don't have to. Database table names, URL patterns, file locations, and naming conventions are all standardized. You spend time on business logic, not wiring plumbing.
+    </div>
+
+    <h3>Rails Building Blocks (MVC + More)</h3>
+    <table>
+      <thead>
+        <tr><th>Rails Component</th><th>What It Does</th><th>Parsnipp Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Active Record</strong></td><td>ORM — maps Ruby classes to database tables</td><td><code class="inline-code">Brand</code>, <code class="inline-code">SimulationResult</code> models</td></tr>
+        <tr><td><strong>Action Controller</strong></td><td>Handles HTTP requests, returns responses</td><td><code class="inline-code">BrandsController#create</code></td></tr>
+        <tr><td><strong>Action View</strong></td><td>HTML templates (ERB)</td><td><code class="inline-code">app/views/brands/show.html.erb</code></td></tr>
+        <tr><td><strong>Active Job</strong></td><td>Background job abstraction</td><td><code class="inline-code">CrawlJob</code>, <code class="inline-code">RunSimulationJob</code></td></tr>
+        <tr><td><strong>Action Cable</strong></td><td>WebSocket / real-time connections</td><td>Turbo Streams live updates</td></tr>
+        <tr><td><strong>Action Mailer</strong></td><td>Send emails</td><td>Not used in Parsnipp MVP yet</td></tr>
+        <tr><td><strong>Hotwire (Turbo + Stimulus)</strong></td><td>Modern frontend without a heavy JS framework</td><td>Live audit/simulation UI updates</td></tr>
+        <tr><td><strong>Active Storage</strong></td><td>File uploads</td><td>Disabled in Parsnipp</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How Rails Differs from Other Frameworks</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    subgraph Rails["Ruby on Rails — Integrated System"]
+        direction TB
+        R1["One framework\nOne language\nOne set of conventions"]
+        R2["Active Record + Controllers\n+ Views + Jobs + Cable\nall included"]
+        R3["Hotwire for frontend\nNo separate React app needed"]
+    end
+
+    subgraph NodeTS["TypeScript / Node.js — Composed Stack"]
+        direction TB
+        N1["You choose each piece"]
+        N2["Next.js + Prisma + BullMQ\n+ Socket.io + Zod + ..."]
+        N3["Separate frontend\nframework required"]
+    end
+
+    subgraph Django["Python / Django — Batteries Included"]
+        direction TB
+        D1["Strong backend\nExplicit configuration"]
+        D2["Django ORM + Admin\n+ DRF for APIs"]
+        D3["Frontend needs more glue\nor separate SPA"]
+    end
+      </pre>
+    </div>
+
+    <div class="analogy">
+      <strong>Analogy:</strong> Rails is like buying a furnished apartment — move in and start living. TypeScript/Node is like buying land and hiring separate contractors for plumbing, electrical, and interior design. Django is like a well-built house with a great kitchen but you still need to set up your own entertainment system.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="monolith">
+    <h2><span class="num">2</span> What Is Monolithic Architecture?</h2>
+
+    <p>A <strong>monolithic architecture</strong> means your entire application — web server, business logic, background jobs, and (often) frontend — lives in <strong>one codebase</strong> and is deployed as <strong>one unit</strong>.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label">Monolith vs Microservices</div>
+      <pre class="mermaid">
+flowchart TB
+    subgraph Mono["Monolith — Parsnipp Today"]
+        M1["Single Rails App"]
+        M2["Controllers + Services + Jobs\n+ Views + Models"]
+        M3["One deploy\nOne database"]
+        M1 --> M2 --> M3
+    end
+
+    subgraph Micro["Microservices — Hypothetical Future"]
+        S1["Auth Service"]
+        S2["Crawl Service"]
+        S3["LLM Gateway"]
+        S4["Scoring Service"]
+        S5["Frontend SPA"]
+        S1 & S2 & S3 & S4 --> API["API Gateway"]
+        API --> S5
+    end
+      </pre>
+    </div>
+
+    <h3>Monolith Characteristics</h3>
+    <table>
+      <thead>
+        <tr><th>Aspect</th><th>Monolith (Parsnipp)</th><th>Microservices</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Codebase</td><td>One repo, one app</td><td>Many repos, many services</td></tr>
+        <tr><td>Deployment</td><td><code class="inline-code">docker-compose up</code> — done</td><td>CI/CD per service, orchestration (K8s)</td></tr>
+        <tr><td>Database</td><td>One PostgreSQL shared by all features</td><td>Often one DB per service</td></tr>
+        <tr><td>Communication</td><td>Direct method calls in-process</td><td>HTTP/gRPC/message queues between services</td></tr>
+        <tr><td>Debugging</td><td>One stack trace, one log stream</td><td>Distributed tracing needed (Jaeger, Datadog)</td></tr>
+        <tr><td>Team size fit</td><td>1–20 developers</td><td>20+ developers, multiple teams</td></tr>
+        <tr><td>Time to first deploy</td><td>Days to weeks</td><td>Weeks to months</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Parsnipp as a Monolith</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    Browser["Browser"] --> Web["Rails Web Container\nPuma — port 3000"]
+
+    subgraph Monolith["Parsnipp Monolith — Same Codebase"]
+        Web
+        SK["Sidekiq Container\nSame Dockerfile"]
+        Controllers["Controllers"]
+        Services["Services\nCrawl, LLM, Score, Recommend"]
+        Jobs["Jobs\nCrawlJob, RunSimulationJob"]
+        Models["Active Record Models"]
+        Views["ERB Views + Hotwire"]
+    end
+
+    Web --> Controllers
+    Controllers --> Services & Jobs & Models
+    Jobs --> Services
+    Services --> Models
+    Controllers --> Views
+    SK --> Jobs
+
+    Models --> PG[("PostgreSQL")]
+    Web & SK --> Redis[("Redis")]
+      </pre>
+    </div>
+
+    <div class="highlight-box green">
+      <strong>Why monolith first?</strong> Industry consensus (including Shopify, GitHub, Basecamp, and Stack Overflow) is to start with a monolith and only split into microservices when you hit <em>measurable</em> pain — independent scaling needs, team coordination bottlenecks, or genuinely different runtime requirements. Parsnipp is a perfect monolith candidate: small team, CRUD-heavy workflow, async jobs, real-time UI — all solvable in one Rails app.
+    </div>
+
+    <h3>When Would Parsnipp Split?</h3>
+    <ul>
+      <li><strong>LLM Gateway service</strong> — if multi-model fan-out needs independent scaling or a different language (Go/Rust for high concurrency)</li>
+      <li><strong>ML scoring service</strong> — if scoring moves from keyword heuristics to ML models (Python is stronger here)</li>
+      <li><strong>Separate SPA frontend</strong> — if the UI outgrows Hotwire and needs a dedicated React/Vue team</li>
+    </ul>
+    <p>Until then, the monolith is simpler, faster to develop, and easier to debug.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="components">
+    <h2><span class="num">3</span> What Does Each Component Do?</h2>
+    <p>Parsnipp runs four Docker containers. Here is what each technology actually does and why it exists.</p>
+
+    <h3>Component Map</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    User(["User Browser"])
+
+    subgraph Web["web — Rails + Puma"]
+        W1["Receives HTTP requests"]
+        W2["Renders HTML pages"]
+        W3["Enqueues background jobs"]
+        W4["Hosts Action Cable WebSockets"]
+    end
+
+    subgraph SidekiqBox["sidekiq — Background Worker"]
+        S1["Pulls jobs from Redis queue"]
+        S2["Runs CrawlJob, RunSimulationJob"]
+        S3["Calls Groq API — slow work"]
+        S4["Broadcasts Turbo Stream updates"]
+    end
+
+    subgraph RedisBox["redis — In-Memory Broker"]
+        R1["Sidekiq job queues"]
+        R2["Action Cable pub/sub"]
+        R3["Future: rate limits, cache"]
+    end
+
+    subgraph PGBox["db — PostgreSQL"]
+        P1["Brands, Personas, Topics"]
+        P2["Audits, Simulations, Results"]
+        P3["Recommendations, GEO scores"]
+    end
+
+    User -->|"HTTP + WebSocket"| Web
+    Web -->|"perform_later"| RedisBox
+    RedisBox --> SidekiqBox
+    SidekiqBox --> PGBox
+    SidekiqBox -->|"PUBLISH live updates"| RedisBox
+    RedisBox -->|"SUBSCRIBE"| Web
+    Web --> PGBox
+      </pre>
+    </div>
+
+    <h3>Detailed Component Reference</h3>
+
+    <div class="card" style="border-left: 4px solid var(--ruby);">
+      <h4>Ruby + Rails + Puma (web container)</h4>
+      <p><strong>Role:</strong> The brain of the application. Handles all user-facing HTTP requests, renders pages, validates input, talks to PostgreSQL, and enqueues async work.</p>
+      <p><strong>Why Puma?</strong> Puma is a multi-threaded Ruby web server. It can handle multiple HTTP requests concurrently within one process using threads.</p>
+      <p><strong>Without it:</strong> No web app. Users can't access anything.</p>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--sidekiq);">
+      <h4>Sidekiq (sidekiq container)</h4>
+      <p><strong>Role:</strong> Background job processor. Runs slow, time-consuming tasks outside the web request cycle so users get instant responses.</p>
+      <p><strong>How it works:</strong> Sidekiq is a Ruby gem that uses <strong>multithreading</strong> — one process can run up to 5 jobs simultaneously (configured in <code class="inline-code">config/sidekiq.yml</code>). It boots the full Rails environment, so jobs have access to all models and services.</p>
+      <p><strong>In Parsnipp:</strong></p>
+      <ul>
+        <li><code class="inline-code">CrawlJob</code> — fetches and parses brand websites (can take 5–30 seconds)</li>
+        <li><code class="inline-code">RunSimulationJob</code> — calls Groq API for each persona×topic (can take minutes)</li>
+      </ul>
+      <p><strong>Without it:</strong> Users would stare at a loading spinner for minutes during simulations. The web server would be blocked.</p>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--redis);">
+      <h4>Redis (redis container)</h4>
+      <p><strong>Role:</strong> Ultra-fast in-memory data store used as a message broker. Data lives in RAM, not on disk — making reads/writes sub-millisecond.</p>
+      <p><strong>Two jobs in Parsnipp:</strong></p>
+      <ol>
+        <li><strong>Sidekiq queue storage</strong> — When Rails calls <code class="inline-code">perform_later</code>, the job JSON is pushed into a Redis list. Sidekiq polls and pulls jobs from this list.</li>
+        <li><strong>Action Cable pub/sub</strong> — When Sidekiq completes a job, it publishes a Turbo Stream message to a Redis channel. Action Cable (in the web process) subscribes and pushes it to the browser via WebSocket.</li>
+      </ol>
+      <p><strong>Without it:</strong> No background jobs, no live UI updates. You'd need page refreshes to see simulation results.</p>
+      <p><strong>Analogy:</strong> Redis is the post office — Sidekiq drops letters (jobs) in mailboxes (queues), and Action Cable delivers telegrams (live updates) to subscribers.</p>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #336791;">
+      <h4>PostgreSQL (db container)</h4>
+      <p><strong>Role:</strong> Persistent relational database. All data that must survive restarts lives here.</p>
+      <p><strong>In Parsnipp:</strong> Brands, personas, topics, audit results, simulation conversations, scores, recommendations.</p>
+      <p><strong>Why PostgreSQL?</strong> ACID compliance, JSONB support (stores conversation data as JSON), mature Rails integration via the <code class="inline-code">pg</code> gem.</p>
+      <p><strong>Without it:</strong> All data lost on restart. No persistence.</p>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--accent2);">
+      <h4>Hotwire — Turbo + Stimulus (frontend, no separate container)</h4>
+      <p><strong>Role:</strong> Modern interactive frontend without building a separate React/Vue app.</p>
+      <ul>
+        <li><strong>Turbo Drive</strong> — fast page navigation without full reloads</li>
+        <li><strong>Turbo Frames</strong> — update parts of a page</li>
+        <li><strong>Turbo Streams</strong> — append/replace DOM elements via WebSocket (live simulation results)</li>
+        <li><strong>Stimulus</strong> — lightweight JavaScript for small UI behaviors</li>
+      </ul>
+      <p><strong>Without it:</strong> You'd need a separate frontend framework or full page reloads.</p>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--accent3);">
+      <h4>External: Groq API + Target Websites</h4>
+      <p><strong>Groq API:</strong> OpenAI-compatible LLM endpoint running Llama 3.2 90B. Called by <code class="inline-code">LlmInterfaceService</code> during simulations.</p>
+      <p><strong>Target websites:</strong> Crawled by <code class="inline-code">CrawlService</code> via HTTParty HTTP requests, parsed with Nokogiri.</p>
+    </div>
+
+    <h3>Request Timeline — "Run Simulation" Click</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    actor User
+    participant Puma as Rails Web — Puma
+    participant PG as PostgreSQL
+    participant Redis as Redis
+    participant SK as Sidekiq
+    participant Groq as Groq API
+    participant Cable as Action Cable
+
+    User->>Puma: Click "Run Simulation"
+    Puma->>PG: Save SimulationJob — status pending
+    Puma->>Redis: LPUSH job to queue:default
+    Puma-->>User: Redirect — page loads instantly
+
+    Redis->>SK: BRPOP — Sidekiq picks up job
+    SK->>PG: status = running
+
+    loop Each persona × topic
+        SK->>Groq: 2 API calls — 3-turn conversation
+        Groq-->>SK: LLM response
+        SK->>PG: Save SimulationResult + scores
+        SK->>Redis: PUBLISH Turbo Stream
+        Redis->>Cable: Forward to subscriber
+        Cable->>User: WebSocket — new result card appears
+    end
+
+    SK->>PG: Aggregate GEO score, status = complete
+    SK->>Redis: PUBLISH final score update
+    Redis->>Cable: Forward
+    Cable->>User: WebSocket — score widget updates
+      </pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="why-ruby">
+    <h2><span class="num">4</span> Why Ruby / Rails Is a Strong Fit for Parsnipp</h2>
+
+    <p>"Better" always depends on context. Ruby is not the fastest language, but for Parsnipp's workload it is an excellent choice. Here is why:</p>
+
+    <table>
+      <thead>
+        <tr><th>Parsnipp Requirement</th><th>Why Rails Excels</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>CRUD-heavy dashboard</td><td>Rails scaffolding, Active Record, and conventions make CRUD trivial</td></tr>
+        <tr><td>Async jobs (crawl, LLM calls)</td><td>Active Job + Sidekiq is a first-class, well-documented pattern</td></tr>
+        <tr><td>Live UI without a SPA</td><td>Hotwire/Turbo Streams built into Rails 8 — no React needed</td></tr>
+        <tr><td>Small team / MVP speed</td><td>Convention over configuration = less decision fatigue, faster shipping</td></tr>
+        <tr><td>I/O-bound workload</td><td>Parsnipp waits on HTTP (crawl) and API (Groq) — Ruby's speed is not the bottleneck</td></tr>
+        <tr><td>Relational data model</td><td>Active Record handles Brand → Persona → Topic → Result relationships cleanly</td></tr>
+      </tbody>
+    </table>
+
+    <div class="highlight-box amber">
+      <strong>Honest caveat:</strong> Ruby is slower than Go, Rust, or even Node.js for CPU-intensive work. If Parsnipp later needs heavy ML inference, embedding generation, or processing millions of pages, you'd extract that into a separate service — likely in Python or Go — while keeping the Rails monolith for the web UI and orchestration.
+    </div>
+
+    <h3>What "I/O-Bound" Means for Parsnipp</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    subgraph IOBound["Parsnipp is I/O-Bound — 95% waiting"]
+        W1["Web request\n~5ms Ruby"]
+        W2["PostgreSQL query\n~10ms"]
+        W3["Groq API call\n~2000ms waiting"]
+        W4["Website crawl\n~3000ms waiting"]
+        W1 --> W2 --> W3 --> W4
+    end
+
+    subgraph CPUBound["CPU-Bound — Ruby would struggle"]
+        C1["Image processing"]
+        C2["ML model inference"]
+        C3["Video encoding"]
+        C4["Complex math / crypto"]
+    end
+      </pre>
+    </div>
+    <p>When your app spends most of its time waiting for external APIs and databases, the language's raw speed matters far less than developer productivity and ecosystem fit.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="libraries">
+    <h2><span class="num">5</span> Libraries &amp; Gems Used in Parsnipp</h2>
+
+    <p>In Ruby, third-party libraries are called <strong>gems</strong>. They are declared in the <code class="inline-code">Gemfile</code> and installed with Bundler.</p>
+
+    <h3>Current Gemfile Breakdown</h3>
+    <table>
+      <thead>
+        <tr><th>Gem</th><th>Category</th><th>What It Does in Parsnipp</th><th>Python Equivalent</th><th>TypeScript Equivalent</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="inline-code">rails ~> 8.0</code></td><td>Framework</td><td>Full web framework — MVC, ORM, jobs, cable, views</td><td>Django</td><td>Next.js + NestJS</td></tr>
+        <tr><td><code class="inline-code">pg</code></td><td>Database</td><td>PostgreSQL adapter for Active Record</td><td>psycopg2 / asyncpg</td><td>pg (node-postgres) / Prisma</td></tr>
+        <tr><td><code class="inline-code">redis</code></td><td>Cache/Queue</td><td>Redis client for Sidekiq + Action Cable</td><td>redis-py</td><td>ioredis</td></tr>
+        <tr><td><code class="inline-code">sidekiq</code></td><td>Background Jobs</td><td>Multithreaded job processor backed by Redis</td><td>Celery + Redis</td><td>BullMQ + Redis</td></tr>
+        <tr><td><code class="inline-code">httparty</code></td><td>HTTP Client</td><td>HTTP requests to Groq API and brand websites</td><td>requests / httpx</td><td>axios / fetch</td></tr>
+        <tr><td><code class="inline-code">nokogiri</code></td><td>HTML Parsing</td><td>Parses crawled HTML — extracts title, meta, headings, schema</td><td>BeautifulSoup / lxml</td><td>cheerio / jsdom</td></tr>
+        <tr><td><code class="inline-code">turbo-rails</code></td><td>Frontend</td><td>Live DOM updates via WebSocket (Turbo Streams)</td><td>HTMX (conceptually)</td><td>React Server Components / SSE</td></tr>
+        <tr><td><code class="inline-code">stimulus-rails</code></td><td>Frontend JS</td><td>Lightweight JavaScript controllers for UI behavior</td><td>Alpine.js (conceptually)</td><td>React hooks</td></tr>
+        <tr><td><code class="inline-code">propshaft</code></td><td>Assets</td><td>Serves CSS/JS/images without a bundler</td><td>Django staticfiles</td><td>Webpack / Vite</td></tr>
+        <tr><td><code class="inline-code">importmap-rails</code></td><td>Assets</td><td>Loads JavaScript modules without npm/webpack</td><td>—</td><td>ES modules / Vite</td></tr>
+        <tr><td><code class="inline-code">puma</code></td><td>Web Server</td><td>Multi-threaded HTTP server</td><td>Gunicorn / uvicorn</td><td>Node.js built-in / Fastify</td></tr>
+        <tr><td><code class="inline-code">dotenv-rails</code></td><td>Config</td><td>Loads <code class="inline-code">.env</code> file for GROQ_API_KEY etc.</td><td>python-dotenv</td><td>dotenv</td></tr>
+        <tr><td><code class="inline-code">jbuilder</code></td><td>JSON</td><td>Build JSON API responses (future REST API)</td><td>Django REST serializers</td><td>zod / class-validator</td></tr>
+        <tr><td><code class="inline-code">bootsnap</code></td><td>Performance</td><td>Speeds up Rails boot time by caching</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Gems You Could Add for Multi-Model Extension</h3>
+    <table>
+      <thead>
+        <tr><th>Gem</th><th>Purpose</th><th>Python Equivalent</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="inline-code">ruby-openai</code></td><td>OpenAI API client</td><td>openai</td></tr>
+        <tr><td><code class="inline-code">anthropic</code></td><td>Claude API client</td><td>anthropic</td></tr>
+        <tr><td><code class="inline-code">sidekiq-batch</code></td><td>Fan-out/fan-in job batches</td><td>Celery chord / group</td></tr>
+        <tr><td><code class="inline-code">rack-attack</code></td><td>Rate limiting (HTTP layer)</td><td>django-ratelimit</td></tr>
+        <tr><td><code class="inline-code">redis-objects</code></td><td>Redis counters, locks, caches as Ruby objects</td><td>redis-py + custom</td></tr>
+        <tr><td><code class="inline-code">faraday</code></td><td>More flexible HTTP client with middleware</td><td>httpx</td></tr>
+        <tr><td><code class="inline-code">view_component</code></td><td>Reusable UI components</td><td>— (Django templates)</td></tr>
+        <tr><td><code class="inline-code">devise</code></td><td>User authentication</td><td>django-allauth</td></tr>
+        <tr><td><code class="inline-code">pundit</code></td><td>Authorization policies</td><td>django-guardian</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="python-libs">
+    <h2><span class="num">6</span> Can We Use Python Libraries in a Ruby App?</h2>
+
+    <div class="highlight-box red">
+      <strong>Short answer: No, not directly.</strong> Ruby and Python are different languages with different runtimes. You cannot <code class="inline-code">import pandas</code> or <code class="inline-code">import openai</code> inside a Ruby file the way you would in Python. Gems and pip packages are not interchangeable.
+    </div>
+
+    <h3>Why Not?</h3>
+    <table>
+      <thead>
+        <tr><th>Factor</th><th>Explanation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Different runtimes</td><td>Ruby runs on MRI/YARV. Python runs on CPython. They cannot share in-process memory or call each other's functions natively.</td></tr>
+        <tr><td>Different package systems</td><td>Ruby uses RubyGems (<code class="inline-code">Gemfile</code>). Python uses pip (<code class="inline-code">requirements.txt</code>). Completely separate ecosystems.</td></tr>
+        <tr><td>Different syntax &amp; types</td><td>Even equivalent libraries have different APIs. Python's <code class="inline-code">requests.get()</code> ≠ Ruby's <code class="inline-code">HTTParty.get()</code>.</td></tr>
+        <tr><td>Different object models</td><td>Ruby objects cannot be passed to Python and vice versa without serialization.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How to Use Python Capabilities from a Ruby App</h3>
+    <p>If you need Python-specific libraries (pandas, scikit-learn, LangChain, Hugging Face transformers), you have four architectural options:</p>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    Rails["Rails Monolith\nRuby — Parsnipp"]
+
+    subgraph Options["Ways to Use Python from Ruby"]
+        O1["Option 1: Microservice\nPython FastAPI sidecar"]
+        O2["Option 2: Subprocess\nShell out to python script"]
+        O3["Option 3: Message Queue\nShared Redis/RabbitMQ"]
+        O4["Option 4: Ruby equivalent gem\nUse native Ruby library instead"]
+    end
+
+    Rails --> O1 & O2 & O3 & O4
+
+    O1 --> Py1["Python service\npandas, scikit-learn,\nLangChain, transformers"]
+    O2 --> Py2["python analyze.py\nOne-off scripts"]
+    O3 --> Py3["Celery worker\nAsync Python jobs"]
+    O4 --> Ruby1["ruby-openai gem\nstatsample gem\nnumo-narray gem"]
+      </pre>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Approach</th><th>How It Works</th><th>Best For</th><th>Tradeoff</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Python microservice</strong></td>
+          <td>Run a separate Python (FastAPI/Flask) service. Rails calls it via HTTP/gRPC.</td>
+          <td>ML scoring, NLP pipelines, data analysis</td>
+          <td><span class="con">Adds deployment complexity</span> but clean separation</td>
+        </tr>
+        <tr>
+          <td><strong>2. Subprocess</strong></td>
+          <td>Rails runs <code class="inline-code">python script.py</code> via <code class="inline-code">Open3</code>, passes JSON stdin, reads JSON stdout.</td>
+          <td>One-off scripts, simple ML inference</td>
+          <td><span class="con">Slow startup, fragile, hard to debug</span></td>
+        </tr>
+        <tr>
+          <td><strong>3. Shared message queue</strong></td>
+          <td>Rails pushes job to Redis. Python Celery worker picks it up, returns result to Redis/DB.</td>
+          <td>Heavy async ML work, embedding generation</td>
+          <td><span class="neutral">Two runtimes to maintain</span> but scales independently</td>
+        </tr>
+        <tr>
+          <td><strong>4. Ruby native gem</strong></td>
+          <td>Use a Ruby gem that wraps the same API (e.g., <code class="inline-code">ruby-openai</code> instead of Python <code class="inline-code">openai</code>).</td>
+          <td>API clients, HTTP calls, simple parsing</td>
+          <td><span class="pro">Simplest — stays in monolith</span>. May lack Python-only features</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Practical Example for Parsnipp</h3>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Today — Pure Ruby</h4>
+        <p><code class="inline-code">LlmInterfaceService</code> calls Groq via HTTParty. <code class="inline-code">ScoringService</code> uses keyword matching. All Ruby, all in-process.</p>
+      </div>
+      <div class="card">
+        <h4>Future — Ruby + Python sidecar</h4>
+        <p>If scoring moves to ML: Rails orchestrates via Sidekiq, calls a Python FastAPI service for semantic sentiment analysis using transformers. Results saved to PostgreSQL.</p>
+      </div>
+    </div>
+
+    <pre># Rails calling a Python ML service (future pattern)
+class MlScoringService
+  def self.call(text:, brand_name:)
+    response = HTTParty.post(
+      "#{ENV['ML_SERVICE_URL']}/score",
+      body: { text: text, brand: brand_name }.to_json,
+      headers: { "Content-Type" => "application/json" },
+      timeout: 30
+    )
+    response.parsed_response
+  end
+end
+
+# Python FastAPI service (separate container)
+# from transformers import pipeline
+# @app.post("/score")
+# def score(text: str, brand: str):
+#     sentiment = classifier(text)
+#     return {"sentiment": sentiment, "brand_mentioned": brand in text}</pre>
+
+    <div class="highlight-box green">
+      <strong>Recommendation for Parsnipp:</strong> Stay in Ruby for everything that exists today (HTTP calls, HTML parsing, keyword scoring, job orchestration). Only introduce a Python sidecar if you need ML libraries that have no Ruby equivalent — and even then, keep Rails as the orchestrator.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="stack-compare">
+    <h2><span class="num">7</span> Stack Comparison — Rails vs TypeScript vs Python</h2>
+
+    <div class="compare-grid">
+      <div class="stack-col rails">
+        <h4>Ruby on Rails (Parsnipp Today)</h4>
+        <p><span class="pro">+</span> Fastest time to MVP</p>
+        <p><span class="pro">+</span> Integrated stack — one framework</p>
+        <p><span class="pro">+</span> Hotwire — no separate frontend</p>
+        <p><span class="pro">+</span> Sidekiq — mature job processing</p>
+        <p><span class="pro">+</span> Convention reduces decisions</p>
+        <p><span class="con">−</span> Slower for CPU-heavy tasks</p>
+        <p><span class="con">−</span> Smaller hiring pool than JS/Python</p>
+        <p><span class="con">−</span> Weaker ML/AI library ecosystem</p>
+        <p><span class="con">−</span> Dynamic typing (no compile-time checks)</p>
+      </div>
+      <div class="stack-col python">
+        <h4>Python / Django or FastAPI</h4>
+        <p><span class="pro">+</span> Best ML/AI library ecosystem</p>
+        <p><span class="pro">+</span> Django admin — great backoffice</p>
+        <p><span class="pro">+</span> Huge hiring pool</p>
+        <p><span class="pro">+</span> Celery for background jobs</p>
+        <p><span class="pro">+</span> LangChain, OpenAI SDK, transformers</p>
+        <p><span class="con">−</span> Frontend needs more glue (or SPA)</p>
+        <p><span class="con">−</span> Real-time UI harder (no Hotwire equivalent)</p>
+        <p><span class="con">−</span> More configuration than Rails</p>
+        <p><span class="con">−</span> Async support still maturing (Django)</p>
+      </div>
+      <div class="stack-col ts">
+        <h4>TypeScript / Next.js + Node.js</h4>
+        <p><span class="pro">+</span> One language for frontend + backend</p>
+        <p><span class="pro">+</span> Static typing catches bugs early</p>
+        <p><span class="pro">+</span> Best frontend ecosystem (React)</p>
+        <p><span class="pro">+</span> Great for real-time (WebSockets native)</p>
+        <p><span class="pro">+</span> Largest developer community</p>
+        <p><span class="con">−</span> Must assemble your own stack</p>
+        <p><span class="con">−</span> More architectural decisions upfront</p>
+        <p><span class="con">−</span> npm dependency churn</p>
+        <p><span class="con">−</span> Slower to first deploy for CRUD apps</p>
+      </div>
+    </div>
+
+    <h3>Side-by-Side Feature Mapping</h3>
+    <table>
+      <thead>
+        <tr><th>Capability</th><th>Rails (Parsnipp)</th><th>Python (Django/FastAPI)</th><th>TypeScript (Next.js/Node)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Web framework</td><td>Rails 8</td><td>Django 5 / FastAPI</td><td>Next.js / Express / NestJS</td></tr>
+        <tr><td>ORM</td><td>Active Record</td><td>Django ORM / SQLAlchemy</td><td>Prisma / TypeORM / Drizzle</td></tr>
+        <tr><td>Background jobs</td><td>Sidekiq + Redis</td><td>Celery + Redis</td><td>BullMQ + Redis</td></tr>
+        <tr><td>Real-time UI</td><td>Turbo Streams + Action Cable</td><td>Django Channels / SSE</td><td>Socket.io / SSE / WebSockets</td></tr>
+        <tr><td>Frontend</td><td>Hotwire (server-rendered)</td><td>Templates / HTMX / separate SPA</td><td>React / Vue (integrated)</td></tr>
+        <tr><td>HTTP client</td><td>HTTParty / Faraday</td><td>requests / httpx</td><td>axios / fetch</td></tr>
+        <tr><td>HTML parsing</td><td>Nokogiri</td><td>BeautifulSoup / lxml</td><td>cheerio / jsdom</td></tr>
+        <tr><td>LLM API clients</td><td>HTTParty (manual) / ruby-openai</td><td>openai / anthropic / langchain</td><td>openai / @anthropic-ai/sdk</td></tr>
+        <tr><td>Auth</td><td>Devise gem</td><td>django-allauth</td><td>NextAuth / Clerk / Auth0</td></tr>
+        <tr><td>Testing</td><td>Minitest / RSpec (built-in)</td><td>pytest / Django TestCase</td><td>Vitest / Jest</td></tr>
+        <tr><td>Deployment</td><td>Docker / Kamal / Heroku</td><td>Docker / Gunicorn / uvicorn</td><td>Vercel / Docker / Node</td></tr>
+        <tr><td>Type safety</td><td>Dynamic (Sorbet optional)</td><td>Dynamic (type hints optional)</td><td>Static (TypeScript built-in)</td></tr>
+        <tr><td>ML / AI libraries</td><td><span class="tag tag-no">Weak</span></td><td><span class="tag tag-yes">Excellent</span></td><td><span class="tag tag-mid">Moderate</span></td></tr>
+        <tr><td>Time to MVP</td><td><span class="tag tag-yes">Fastest</span></td><td><span class="tag tag-mid">Fast</span></td><td><span class="tag tag-mid">Moderate</span></td></tr>
+        <tr><td>Frontend polish</td><td><span class="tag tag-mid">Good (Hotwire)</span></td><td><span class="tag tag-mid">Needs SPA for rich UI</span></td><td><span class="tag tag-yes">Best</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="typescript">
+    <h2><span class="num">8</span> If Parsnipp Were Built in TypeScript</h2>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph TSStack["TypeScript Stack — Composed Architecture"]
+        Next["Next.js 15\nApp Router + React"]
+        API["API Routes / Server Actions"]
+        Prisma["Prisma ORM"]
+        Bull["BullMQ Worker\nSeparate Node process"]
+        Redis[("Redis")]
+        PG[("PostgreSQL")]
+        Socket["Socket.io / SSE\nReal-time updates"]
+    end
+
+    Browser --> Next
+    Next --> API --> Prisma --> PG
+    API --> Bull --> Redis
+    Bull --> PG
+    Bull --> Groq["Groq API"]
+    Bull --> Socket --> Browser
+      </pre>
+    </div>
+
+    <h3>What Would Change</h3>
+    <table>
+      <thead>
+        <tr><th>Aspect</th><th>Rails (Today)</th><th>TypeScript Equivalent</th><th>Impact</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Project structure</td><td>Rails conventions (app/models, app/controllers)</td><td>You design folder structure yourself</td><td><span class="con">More upfront decisions</span></td></tr>
+        <tr><td>Live UI</td><td>Turbo Streams (built-in, 5 lines)</td><td>Socket.io + React state management</td><td><span class="con">Significantly more code</span></td></tr>
+        <tr><td>Background jobs</td><td>Sidekiq (1 gem, 10 lines config)</td><td>BullMQ + worker process + Redis config</td><td><span class="con">More setup, separate deploy</span></td></tr>
+        <tr><td>Database migrations</td><td><code class="inline-code">rails db:migrate</code></td><td><code class="inline-code">prisma migrate dev</code></td><td><span class="neutral">Similar effort</span></td></tr>
+        <tr><td>HTML crawling</td><td>Nokogiri (mature, battle-tested)</td><td>cheerio (jQuery-like, less robust)</td><td><span class="con">cheerio weaker for complex HTML</span></td></tr>
+        <tr><td>Type safety</td><td>Runtime errors possible</td><td>Compile-time type checking</td><td><span class="pro">Fewer runtime bugs</span></td></tr>
+        <tr><td>Frontend UX</td><td>Server-rendered, good enough</td><td>React — rich interactive UI</td><td><span class="pro">Better for complex dashboards</span></td></tr>
+        <tr><td>Full-stack JS</td><td>Ruby backend + minimal JS</td><td>One language everywhere</td><td><span class="pro">Easier hiring if team knows JS</span></td></tr>
+        <tr><td>Dev speed (MVP)</td><td>~2-3 weeks</td><td>~6-10 weeks (same features)</td><td><span class="con">2-3× longer for same MVP</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="highlight-box ts">
+      <strong>When TypeScript wins over Rails:</strong> You need a rich, highly interactive frontend (drag-and-drop dashboards, complex data visualizations). Your team is already JavaScript-native. You plan to build mobile apps sharing API types. Real-time collaboration is core (multi-user editing). You want end-to-end type safety from DB to UI.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="python-stack">
+    <h2><span class="num">9</span> If Parsnipp Were Built in Python</h2>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph PyStack["Python Stack — Two Common Patterns"]
+        subgraph DjangoPattern["Django (Full-Stack)"]
+            DJ["Django 5\nViews + Templates"]
+            DORM["Django ORM"]
+            Celery["Celery Worker"]
+        end
+        subgraph FastPattern["FastAPI (API-First)"]
+            FA["FastAPI\nAsync endpoints"]
+            SA["SQLAlchemy ORM"]
+            CeleryB["Celery / ARQ Worker"]
+        end
+    end
+
+    DJ & FA --> Redis[("Redis")]
+    DJ & FA --> PG[("PostgreSQL")]
+    Celery & CeleryB --> Groq["Groq API"]
+      </pre>
+    </div>
+
+    <h3>Django Version of Parsnipp</h3>
+    <table>
+      <thead>
+        <tr><th>Rails Component</th><th>Django Equivalent</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>BrandsController</td><td>BrandView (class-based view)</td></tr>
+        <tr><td>Brand model (Active Record)</td><td>Brand model (Django ORM)</td></tr>
+        <tr><td>CrawlJob (Sidekiq)</td><td>crawl_brand task (Celery)</td></tr>
+        <tr><td>Turbo Streams (live UI)</td><td>Django Channels (WebSocket) or HTMX + SSE</td></tr>
+        <tr><td>LlmInterfaceService</td><td>llm_service.py (using openai Python SDK)</td></tr>
+        <tr><td>ScoringService</td><td>scoring_service.py (or scikit-learn for ML scoring)</td></tr>
+        <tr><td>ERB views</td><td>Django templates</td></tr>
+        <tr><td>config/routes.rb</td><td>urls.py</td></tr>
+      </tbody>
+    </table>
+
+    <h3>What Would Change</h3>
+    <table>
+      <thead>
+        <tr><th>Aspect</th><th>Rails (Today)</th><th>Python (Django)</th><th>Impact</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>LLM integration</td><td>HTTParty manual JSON</td><td><code class="inline-code">openai</code>, <code class="inline-code">anthropic</code> official SDKs</td><td><span class="pro">Better multi-model support out of the box</span></td></tr>
+        <tr><td>ML scoring</td><td>Keyword matching only</td><td>scikit-learn, transformers, spaCy</td><td><span class="pro">Can do real NLP/ML scoring</span></td></tr>
+        <tr><td>Admin panel</td><td>None (build custom or add Avo gem)</td><td>Django Admin — free backoffice</td><td><span class="pro">Instant admin for brands/simulations</span></td></tr>
+        <tr><td>Live UI</td><td>Turbo Streams (simple)</td><td>Django Channels (more config) or HTMX</td><td><span class="con">More work for real-time updates</span></td></tr>
+        <tr><td>Background jobs</td><td>Sidekiq (simple, threaded)</td><td>Celery (powerful but complex config)</td><td><span class="neutral">Celery more features, harder setup</span></td></tr>
+        <tr><td>Dev speed (MVP)</td><td>~2-3 weeks</td><td>~3-5 weeks</td><td><span class="neutral">Close, but Rails slightly faster for this pattern</span></td></tr>
+        <tr><td>Data analysis</td><td>Limited Ruby tools</td><td>pandas, numpy, matplotlib</td><td><span class="pro">Much better for GEO analytics/reporting</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="highlight-box python">
+      <strong>When Python wins over Rails:</strong> ML/NLP scoring is core to the product (not just keyword matching). You need LangChain, Hugging Face, or custom model pipelines. Data analysis and reporting are major features. Your team is Python-native. You want Django Admin for internal tooling.
+    </div>
+
+    <h3>Hybrid Approach — Best of Both Worlds</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    subgraph Monolith["Rails Monolith — Keep This"]
+        Web["Web UI + Dashboard"]
+        Orch["Job Orchestration\nSidekiq"]
+        CRUD["CRUD + Business Logic"]
+    end
+
+    subgraph PythonSidecar["Python Microservice — Add When Needed"]
+        ML["ML Scoring\nscikit-learn / transformers"]
+        NLP["NLP Analysis\nspaCy / LangChain"]
+        Data["Data Pipeline\npandas / numpy"]
+    end
+
+    Monolith -->|"HTTP/gRPC"| PythonSidecar
+    PythonSidecar --> PG[("Shared PostgreSQL\nor return JSON")]
+      </pre>
+    </div>
+    <p>This is the most pragmatic path: keep the Rails monolith for the web app and job orchestration, add a Python service only when you need ML capabilities that Ruby cannot provide.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="decision">
+    <h2><span class="num">10</span> Decision Framework — Which Stack When?</h2>
+
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TD
+    Start["What are you building?"] --> Q1{"Need rich SPA\nfrontend?"}
+
+    Q1 -->|Yes| Q1a{"Team knows\nJavaScript?"}
+    Q1a -->|Yes| TS["TypeScript\nNext.js + Node.js"]
+    Q1a -->|No| Q1b{"Can you hire\nJS developers?"}
+    Q1b -->|Yes| TS
+    Q1b -->|No| Rails1["Rails + Hotwire\nGood enough UI"]
+
+    Q1 -->|No| Q2{"ML/AI pipelines\ncore to product?"}
+
+    Q2 -->|Yes| Q2a{"Web UI needed?"}
+    Q2a -->|Yes| Hybrid["Rails monolith +\nPython ML sidecar"]
+    Q2a -->|No| Python["Python\nFastAPI + Celery"]
+
+    Q2 -->|No| Q3{"CRUD + jobs +\nreal-time UI?"}
+    Q3 -->|Yes| Rails2["Ruby on Rails\nParsnipp pattern"]
+    Q3 -->|No| Q4{"CPU-intensive\nprocessing?"}
+    Q4 -->|Yes| Go["Go / Rust\nSpecialized service"]
+    Q4 -->|No| Rails2
+      </pre>
+    </div>
+
+    <h3>Summary Scorecard for Parsnipp Specifically</h3>
+    <table>
+      <thead>
+        <tr><th>Criteria (Weight)</th><th>Rails</th><th>Python/Django</th><th>TypeScript/Next.js</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Time to MVP (high)</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐⭐</td><td>⭐⭐⭐</td></tr>
+        <tr><td>Live UI without SPA (high)</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐</td><td>⭐⭐</td></tr>
+        <tr><td>Background job maturity (high)</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐⭐</td><td>⭐⭐⭐⭐</td></tr>
+        <tr><td>Multi-model LLM support (medium)</td><td>⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐⭐</td></tr>
+        <tr><td>ML/NLP scoring (medium)</td><td>⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐</td></tr>
+        <tr><td>Frontend richness (low for now)</td><td>⭐⭐⭐</td><td>⭐⭐</td><td>⭐⭐⭐⭐⭐</td></tr>
+        <tr><td>Developer hiring (medium)</td><td>⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td></tr>
+        <tr><td>Long-term scalability (medium)</td><td>⭐⭐⭐⭐</td><td>⭐⭐⭐⭐</td><td>⭐⭐⭐⭐</td></tr>
+        <tr><td><strong>Total fit for Parsnipp today</strong></td><td><strong>Best</strong></td><td>Good (better if ML-heavy)</td><td>Overkill for MVP</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Final Recommendations</h3>
+    <div class="card-grid">
+      <div class="card" style="border-top: 3px solid var(--ruby);">
+        <h4>Keep Rails (Now)</h4>
+        <p>Parsnipp's current workload — CRUD, async jobs, live UI, HTTP API calls — is exactly what Rails excels at. Don't rewrite.</p>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--python);">
+        <h4>Add Python Sidecar (When ML Needed)</h4>
+        <p>When scoring moves beyond keywords to NLP/ML, add a FastAPI microservice. Rails orchestrates, Python computes.</p>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--typescript);">
+        <h4>Consider TypeScript (If UI Outgrows Hotwire)</h4>
+        <p>If the dashboard needs complex visualizations, drag-and-drop, or a dedicated frontend team, extract a React SPA fed by a Rails API.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box green">
+      <strong>Golden rule:</strong> The best stack is the one your team can ship with fastest. Rails gives Parsnipp the shortest path from idea to working product. You can always extract services later — Shopify, GitHub, and Basecamp all started as Rails monoliths and scaled to millions of users without rewriting.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="glossary">
+    <h2><span class="num">11</span> Quick Glossary</h2>
+    <table>
+      <thead>
+        <tr><th>Term</th><th>Definition</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Ruby</strong></td><td>Dynamic programming language focused on developer productivity</td></tr>
+        <tr><td><strong>Rails (RoR)</strong></td><td>Full-stack web framework built on Ruby with strong conventions</td></tr>
+        <tr><td><strong>Gem</strong></td><td>Ruby package/library (equivalent to Python's pip package or npm package)</td></tr>
+        <tr><td><strong>Bundler</strong></td><td>Ruby dependency manager — reads Gemfile, installs gems</td></tr>
+        <tr><td><strong>Monolith</strong></td><td>Single application containing all features, deployed as one unit</td></tr>
+        <tr><td><strong>Microservice</strong></td><td>Small, independently deployable service focused on one capability</td></tr>
+        <tr><td><strong>Sidekiq</strong></td><td>Ruby background job processor using Redis queues and multithreading</td></tr>
+        <tr><td><strong>Redis</strong></td><td>In-memory data store used as message broker, cache, and pub/sub server</td></tr>
+        <tr><td><strong>Active Record</strong></td><td>Rails ORM — maps Ruby objects to database tables</td></tr>
+        <tr><td><strong>Active Job</strong></td><td>Rails abstraction for background jobs (Sidekiq is the backend)</td></tr>
+        <tr><td><strong>Action Cable</strong></td><td>Rails WebSocket framework for real-time communication</td></tr>
+        <tr><td><strong>Hotwire</strong></td><td>Rails frontend approach — Turbo + Stimulus for interactivity without a SPA</td></tr>
+        <tr><td><strong>Turbo Streams</strong></td><td>WebSocket-powered DOM updates — append/replace HTML without page reload</td></tr>
+        <tr><td><strong>ORM</strong></td><td>Object-Relational Mapping — write database queries in your language, not SQL</td></tr>
+        <tr><td><strong>I/O-bound</strong></td><td>App spends most time waiting on network/disk (APIs, DB) — language speed matters less</td></tr>
+        <tr><td><strong>CPU-bound</strong></td><td>App spends most time computing — language speed matters a lot</td></tr>
+        <tr><td><strong>GEO</strong></td><td>Generative Engine Optimization — optimizing brand visibility in AI systems</td></tr>
+        <tr><td><strong>Celery</strong></td><td>Python equivalent of Sidekiq for background job processing</td></tr>
+        <tr><td><strong>BullMQ</strong></td><td>Node.js/TypeScript equivalent of Sidekiq for background job processing</td></tr>
+        <tr><td><strong>Convention over Configuration</strong></td><td>Rails philosophy — sensible defaults so you write less boilerplate</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  Parsnipp-Mini — Tradeoff Learning Guide &nbsp;|&nbsp; Rails vs Python vs TypeScript &nbsp;|&nbsp; June 2025
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1a2332',
+      primaryTextColor: '#e7ecf3',
+      primaryBorderColor: '#2d3a4f',
+      lineColor: '#8b5cf6',
+      secondaryColor: '#243044',
+      tertiaryColor: '#0f1419',
+      noteBkgColor: '#243044',
+      noteTextColor: '#e7ecf3',
+      actorBkg: '#1a2332',
+      actorBorder: '#8b5cf6',
+      actorTextColor: '#e7ecf3',
+      signalColor: '#8b9cb3',
+      fontFamily: '"Segoe UI", system-ui, sans-serif'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true },
+    sequence: { mirrorActors: false, messageMargin: 40 }
+  });
+</script>
+
+</body>
+</html>
